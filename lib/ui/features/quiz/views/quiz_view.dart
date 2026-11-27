@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../data/repositories/progress_repository.dart';
 import '../../../../domain/models/achievement.dart';
+import '../../../../domain/models/duck_customization.dart';
 import '../../../../domain/models/math_question.dart';
 import '../../../../domain/models/quiz_config.dart';
 import '../../../../domain/models/quiz_result.dart';
@@ -114,6 +115,7 @@ class _QuizViewState extends State<QuizView> {
               if (_viewModel.isFinished) {
                 return _QuizResultSection(
                   result: _viewModel.finishedResult!,
+                  customization: widget.progressRepository.progress.duckStyle,
                   onReplay: _viewModel.restart,
                   onBackHome: () => context.go('/trilha'),
                 );
@@ -291,6 +293,8 @@ class _QuizViewState extends State<QuizView> {
                     DuckSpeechCard(
                       mood: duckMood,
                       mascotSize: 70,
+                      customization:
+                          widget.progressRepository.progress.duckStyle,
                       backgroundColor: speechBg,
                       borderColor: speechBorder,
                       message: _viewModel.mascotFeedback,
@@ -422,6 +426,8 @@ class _QuizViewState extends State<QuizView> {
                           key: ValueKey<String>('option_$optionValue'),
                           letter: letter,
                           shortcutNumber: index + 1,
+                          showShortcutHint: widget.progressRepository.progress
+                              .settings.showKeyboardHints,
                           value: optionValue,
                           isLocked: _viewModel.isAdvancing || isWrongLocked,
                           isWrongLocked: isWrongLocked,
@@ -446,6 +452,7 @@ class _AnswerOptionTile extends StatelessWidget {
     super.key,
     required this.letter,
     required this.shortcutNumber,
+    required this.showShortcutHint,
     required this.value,
     required this.isLocked,
     required this.isWrongLocked,
@@ -455,6 +462,7 @@ class _AnswerOptionTile extends StatelessWidget {
 
   final String letter;
   final int shortcutNumber;
+  final bool showShortcutHint;
   final int value;
   final bool isLocked;
   final bool isWrongLocked;
@@ -497,28 +505,29 @@ class _AnswerOptionTile extends StatelessWidget {
           : 'Alternativa $letter: $value',
       child: Stack(
         children: <Widget>[
-          Align(
-            alignment: Alignment.topLeft,
-            child: Container(
-              width: 24,
-              height: 24,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: isWrongLocked
-                    ? Colors.white.withValues(alpha: 0.25)
-                    : border.withValues(alpha: 0.35),
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: Text(
-                '$shortcutNumber',
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w900,
-                  color: textColor,
+          if (showShortcutHint)
+            Align(
+              alignment: Alignment.topLeft,
+              child: Container(
+                width: 24,
+                height: 24,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: isWrongLocked
+                      ? Colors.white.withValues(alpha: 0.25)
+                      : border.withValues(alpha: 0.35),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Text(
+                  '$shortcutNumber',
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w900,
+                    color: textColor,
+                  ),
                 ),
               ),
             ),
-          ),
           if (badgeIcon != null)
             Align(
               alignment: Alignment.topRight,
@@ -547,11 +556,13 @@ class _AnswerOptionTile extends StatelessWidget {
 class _QuizResultSection extends StatelessWidget {
   const _QuizResultSection({
     required this.result,
+    required this.customization,
     required this.onReplay,
     required this.onBackHome,
   });
 
   final QuizResult result;
+  final DuckCustomization customization;
   final VoidCallback onReplay;
   final VoidCallback onBackHome;
 
@@ -581,9 +592,7 @@ class _QuizResultSection extends StatelessWidget {
               child: DuckMascot(
                 mood: celebrated ? DuckMood.celebrating : DuckMood.thinking,
                 size: 132,
-                ringColor: celebrated
-                    ? TabulandoColors.duckYellow
-                    : TabulandoColors.skyBlue,
+                customization: customization,
               ),
             ),
             const SizedBox(height: 16),

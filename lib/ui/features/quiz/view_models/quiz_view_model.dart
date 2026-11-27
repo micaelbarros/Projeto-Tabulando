@@ -31,6 +31,7 @@ class QuizViewModel extends ChangeNotifier {
         _enableTimer = enableTimer,
         _correctAdvanceDelay = correctAdvanceDelay,
         _timeoutAdvanceDelay = timeoutAdvanceDelay {
+    _soundEnabled = progressRepository.progress.settings.soundEnabled;
     _questions = _generator.generateRound(config);
     _totalMillis = config.speed.secondsPerQuestion * 1000;
     _remainingMillis = _totalMillis;
@@ -145,6 +146,13 @@ class QuizViewModel extends ChangeNotifier {
 
   void toggleSound() {
     _soundEnabled = !_soundEnabled;
+    unawaited(
+      _progressRepository.updateSettings(
+        _progressRepository.progress.settings.copyWith(
+          soundEnabled: _soundEnabled,
+        ),
+      ),
+    );
     notifyListeners();
   }
 

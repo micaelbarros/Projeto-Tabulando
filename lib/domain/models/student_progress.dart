@@ -1,3 +1,6 @@
+import 'app_settings.dart';
+import 'duck_customization.dart';
+
 /// Progress metrics for a single multiplication table (1..10).
 class TableProgress {
   const TableProgress({
@@ -55,6 +58,9 @@ class TableProgress {
 /// Offline-first student gamification profile persisted locally.
 class StudentProgress {
   const StudentProgress({
+    this.studentName = 'Patinho',
+    this.duckStyle = const DuckCustomization(),
+    this.settings = const AppSettings(),
     this.totalXp = 0,
     this.streakDays = 0,
     this.lastPlayedDate,
@@ -66,6 +72,9 @@ class StudentProgress {
     this.unlockedAchievementIds = const <String>{},
   });
 
+  final String studentName;
+  final DuckCustomization duckStyle;
+  final AppSettings settings;
   final int totalXp;
   final int streakDays;
   final String? lastPlayedDate;
@@ -114,6 +123,9 @@ class StudentProgress {
   }
 
   StudentProgress copyWith({
+    String? studentName,
+    DuckCustomization? duckStyle,
+    AppSettings? settings,
     int? totalXp,
     int? streakDays,
     String? lastPlayedDate,
@@ -125,6 +137,9 @@ class StudentProgress {
     Set<String>? unlockedAchievementIds,
   }) {
     return StudentProgress(
+      studentName: studentName ?? this.studentName,
+      duckStyle: duckStyle ?? this.duckStyle,
+      settings: settings ?? this.settings,
       totalXp: totalXp ?? this.totalXp,
       streakDays: streakDays ?? this.streakDays,
       lastPlayedDate: lastPlayedDate ?? this.lastPlayedDate,
@@ -145,6 +160,9 @@ class StudentProgress {
       serializedTables[key.toString()] = value.toJson();
     });
     return <String, Object?>{
+      'studentName': studentName,
+      'duckStyle': duckStyle.toJson(),
+      'settings': settings.toJson(),
       'totalXp': totalXp,
       'streakDays': streakDays,
       'lastPlayedDate': lastPlayedDate,
@@ -181,7 +199,32 @@ class StudentProgress {
       }
     }
 
+    DuckCustomization parsedDuck = const DuckCustomization();
+    final Object? rawDuck = json['duckStyle'];
+    if (rawDuck is Map<Object?, Object?>) {
+      final Map<String, Object?> casted = <String, Object?>{};
+      rawDuck.forEach((Object? k, Object? v) {
+        if (k is String) casted[k] = v;
+      });
+      parsedDuck = DuckCustomization.fromJson(casted);
+    }
+
+    AppSettings parsedSettings = const AppSettings();
+    final Object? rawSettings = json['settings'];
+    if (rawSettings is Map<Object?, Object?>) {
+      final Map<String, Object?> casted = <String, Object?>{};
+      rawSettings.forEach((Object? k, Object? v) {
+        if (k is String) casted[k] = v;
+      });
+      parsedSettings = AppSettings.fromJson(casted);
+    }
+
+    final String rawName = (json['studentName'] as String?)?.trim() ?? '';
+
     return StudentProgress(
+      studentName: rawName.isEmpty ? 'Patinho' : rawName,
+      duckStyle: parsedDuck,
+      settings: parsedSettings,
       totalXp: (json['totalXp'] as num?)?.toInt() ?? 0,
       streakDays: (json['streakDays'] as num?)?.toInt() ?? 0,
       lastPlayedDate: json['lastPlayedDate'] as String?,

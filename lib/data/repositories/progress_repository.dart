@@ -4,6 +4,8 @@ import 'dart:math';
 import 'package:flutter/foundation.dart';
 
 import '../../domain/models/achievement.dart';
+import '../../domain/models/app_settings.dart';
+import '../../domain/models/duck_customization.dart';
 import '../../domain/models/math_question.dart';
 import '../../domain/models/quiz_config.dart';
 import '../../domain/models/quiz_result.dart';
@@ -158,6 +160,27 @@ class ProgressRepository extends ChangeNotifier {
       newlyUnlockedAchievements: newlyUnlocked,
       completedAt: now,
     );
+  }
+
+  Future<void> updateDuckStyle(DuckCustomization style) async {
+    _progress = _progress.copyWith(duckStyle: style);
+    await _persist();
+    notifyListeners();
+  }
+
+  Future<void> updateStudentName(String name) async {
+    final String cleaned = name.trim();
+    _progress = _progress.copyWith(
+      studentName: cleaned.isEmpty ? 'Patinho' : cleaned,
+    );
+    await _persist();
+    notifyListeners();
+  }
+
+  Future<void> updateSettings(AppSettings settings) async {
+    _progress = _progress.copyWith(settings: settings);
+    await _persist();
+    notifyListeners();
   }
 
   Future<void> resetProgress() async {

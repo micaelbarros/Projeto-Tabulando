@@ -25,7 +25,13 @@ class MixedChallengeHubView extends StatefulWidget {
 
 class _MixedChallengeHubViewState extends State<MixedChallengeHubView> {
   int? _selectedTable; // null = Mixed 1..10
-  QuizSpeed _speed = QuizSpeed.normal;
+  late QuizSpeed _speed;
+
+  @override
+  void initState() {
+    super.initState();
+    _speed = widget.progressRepository.progress.settings.defaultSpeed;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -65,6 +71,7 @@ class _MixedChallengeHubViewState extends State<MixedChallengeHubView> {
                   DuckSpeechCard(
                     mood: DuckMood.celebrating,
                     mascotSize: 78,
+                    customization: progress.duckStyle,
                     backgroundColor: TabulandoColors.softViolet,
                     borderColor: TabulandoColors.violet.withValues(alpha: 0.4),
                     message:

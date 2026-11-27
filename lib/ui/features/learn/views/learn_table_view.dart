@@ -32,6 +32,12 @@ class _LearnTableViewState extends State<LearnTableView> {
   final Set<int> _revealedMultipliers = <int>{1};
   QuizSpeed _selectedSpeed = QuizSpeed.normal;
 
+  @override
+  void initState() {
+    super.initState();
+    _selectedSpeed = widget.progressRepository.progress.settings.defaultSpeed;
+  }
+
   void _selectMultiplier(int multiplier) {
     setState(() {
       _selectedMultiplier = multiplier;
@@ -148,6 +154,7 @@ class _LearnTableViewState extends State<LearnTableView> {
                   DuckSpeechCard(
                     mood: tp.isMastered ? DuckMood.celebrating : DuckMood.happy,
                     mascotSize: 72,
+                    customization: widget.progressRepository.progress.duckStyle,
                     message: _flashcardMode
                         ? 'Modo Flashcard ativo! Tente adivinhar e toque na conta para revelar.'
                         : 'Toque em qualquer conta da tabuada do $n para ver como ela funciona!',

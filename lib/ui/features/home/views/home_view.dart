@@ -132,12 +132,13 @@ class HomeView extends StatelessWidget {
       builder: (BuildContext context, _) {
         final StudentProgress progress = progressRepository.progress;
         final int mastered = progress.masteredTablesCount;
+        final String name = progress.studentName;
 
         final String greeting = mastered == 0
-            ? 'Quack! Qual tabuada vamos dominar hoje?'
+            ? 'Quack, $name! Qual tabuada vamos dominar hoje?'
             : mastered >= 10
-                ? 'Uau! Você dominou todas as 10 tabuadas! Que tal o Desafio Misto?'
-                : 'Quack! Você já dominou $mastered de 10 tabuadas. Bora continuar!';
+                ? 'Uau, $name! Você dominou todas as 10 tabuadas! Que tal a Corrida Mista?'
+                : 'Quack, $name! Você já dominou $mastered de 10 tabuadas. Bora continuar!';
 
         final DuckMood mood =
             mastered >= 3 ? DuckMood.celebrating : DuckMood.happy;
@@ -161,6 +162,7 @@ class HomeView extends StatelessWidget {
                             subtitle:
                                 'Escolha um número abaixo para aprender brincando ou testar sua velocidade!',
                             mood: mood,
+                            customization: progress.duckStyle,
                           ),
                           const SizedBox(height: 18),
                           _TrackSelectorRow(
@@ -171,7 +173,7 @@ class HomeView extends StatelessWidget {
                           _MixedChallengeBanner(
                             bestStars: progress.mixedBestStars,
                             bestScore: progress.mixedBestScore,
-                            onPlay: () => context.push('/quiz?speed=normal'),
+                            onPlay: () => context.push('/quiz'),
                           ),
                           const SizedBox(height: 24),
                           Row(
