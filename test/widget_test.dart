@@ -4,6 +4,7 @@ import 'package:tabulando/app.dart';
 import 'package:tabulando/data/repositories/progress_repository.dart';
 import 'package:tabulando/data/services/local_storage_service.dart';
 import 'package:tabulando/data/services/sound_service.dart';
+import 'package:tabulando/domain/models/duck_customization.dart';
 import 'package:tabulando/domain/models/quiz_config.dart';
 import 'package:tabulando/ui/features/quiz/view_models/quiz_view_model.dart';
 import 'package:tabulando/ui/features/quiz/views/quiz_view.dart';
@@ -60,9 +61,75 @@ void main() {
 
     expect(find.text('Tabulando'), findsOneWidget);
     expect(find.text('Trilha'), findsOneWidget);
-    expect(find.text('Desafio Rápido'), findsOneWidget);
-    expect(find.text('Medalhas'), findsOneWidget);
+    expect(find.text('Modo Corrida'), findsOneWidget);
+    expect(find.text('Amigos'), findsOneWidget);
+    expect(find.text('Perfil'), findsOneWidget);
+    expect(find.text('Configurações'), findsOneWidget);
   });
+
+  testWidgets(
+    'Profile, Friends (Em breve), and Settings tabs work cleanly on mobile',
+    (WidgetTester tester) async {
+      tester.view.physicalSize = const Size(412, 915);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      final ProgressRepository repo =
+          ProgressRepository(store: MemoryKeyValueStore());
+      await repo.load();
+
+      await tester.pumpWidget(TabulandoApp(progressRepository: repo));
+      await tester.pumpAndSettle();
+
+      // 1. Navigate to Perfil and customize the Duck mascot.
+      await tester.tap(find.text('Perfil'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Meu Perfil & Patinho'), findsOneWidget);
+      expect(find.text('Guarda-Roupa do Patinho'), findsOneWidget);
+
+      await tester.drag(find.byType(ListView), const Offset(0, -360));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(const ValueKey<String>('hat_crown')));
+      await tester.pumpAndSettle();
+      expect(repo.progress.duckStyle.hat, DuckHat.crown);
+
+      await tester.tap(find.text('👕 Roupas'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey<String>('outfit_superhero')));
+      await tester.pumpAndSettle();
+      expect(repo.progress.duckStyle.outfit, DuckOutfit.superhero);
+
+      await tester.tap(find.text('🕶️ Acessórios'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey<String>('acc_sunglasses')));
+      await tester.pumpAndSettle();
+      expect(repo.progress.duckStyle.accessory, DuckAccessory.sunglasses);
+
+      // 2. Navigate to Amigos ("Em breve").
+      await tester.tap(find.text('Amigos'));
+      await tester.pumpAndSettle();
+      expect(find.text('A área de Amigos está chegando!'), findsOneWidget);
+      expect(find.text('🚀 EM BREVE NO TABULANDO'), findsOneWidget);
+
+      // 3. Navigate to Configurações (Ajustes on mobile bottom bar).
+      await tester.tap(find.text('Ajustes'));
+      await tester.pumpAndSettle();
+      expect(find.text('Configurações'), findsOneWidget);
+
+      await tester.tap(find.text('Efeitos sonoros'));
+      await tester.pumpAndSettle();
+      expect(repo.progress.settings.soundEnabled, isFalse);
+
+      await tester.drag(find.byType(ListView), const Offset(0, -320));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey<String>('round_count_5')));
+      await tester.pumpAndSettle();
+      expect(repo.progress.settings.questionsPerRound, 5);
+    },
+  );
 
   testWidgets(
     'Modo Corrida marks wrong option red without advancing, then auto-advances on right answer',
