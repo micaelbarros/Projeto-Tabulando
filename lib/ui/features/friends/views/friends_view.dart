@@ -24,7 +24,6 @@ class FriendsView extends StatelessWidget {
       description:
           'Compare XP e estrelas com seus colegas de sala de forma saudável e divertida.',
       accent: TabulandoColors.duckYellowRim,
-      bg: TabulandoColors.softYellow,
     ),
     _UpcomingSocialFeature(
       emoji: '⚔️',
@@ -32,7 +31,6 @@ class FriendsView extends StatelessWidget {
       description:
           'Desafie um amigo no Modo Corrida em tempo real para ver quem resolve mais rápido!',
       accent: TabulandoColors.violet,
-      bg: TabulandoColors.softViolet,
     ),
     _UpcomingSocialFeature(
       emoji: '🏫',
@@ -40,7 +38,6 @@ class FriendsView extends StatelessWidget {
       description:
           'Entre na sala do seu professor para receber missões semanais e novos desafios.',
       accent: TabulandoColors.skyBlueRim,
-      bg: TabulandoColors.softIce,
     ),
     _UpcomingSocialFeature(
       emoji: '💛',
@@ -48,12 +45,12 @@ class FriendsView extends StatelessWidget {
       description:
           'Comemore as medalhas e sequências de acertos dos seus amigos com um clique.',
       accent: TabulandoColors.meadowGreenRim,
-      bg: TabulandoColors.softMint,
     ),
   ];
 
   @override
   Widget build(BuildContext context) {
+    final TabulandoPalette pal = TabulandoPalette.of(context);
     return ListenableBuilder(
       listenable: progressRepository,
       builder: (BuildContext context, _) {
@@ -66,12 +63,12 @@ class FriendsView extends StatelessWidget {
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(16, 18, 16, 28),
                 children: <Widget>[
-                  const Text(
+                  Text(
                     'Amigos e Turma',
                     style: TextStyle(
                       fontSize: 26,
                       fontWeight: FontWeight.w900,
-                      color: TabulandoColors.ink,
+                      color: pal.ink,
                     ),
                   ),
                   const SizedBox(height: 14),
@@ -167,12 +164,12 @@ class FriendsView extends StatelessWidget {
                   ),
 
                   const SizedBox(height: 22),
-                  const Text(
+                  Text(
                     'O que vem por aí',
                     style: TextStyle(
                       fontSize: 20,
                       fontWeight: FontWeight.w900,
-                      color: TabulandoColors.ink,
+                      color: pal.ink,
                     ),
                   ),
                   const SizedBox(height: 12),
@@ -186,23 +183,23 @@ class FriendsView extends StatelessWidget {
                       maxCrossAxisExtent: 420,
                       crossAxisSpacing: 12,
                       mainAxisSpacing: 12,
-                      mainAxisExtent: 124,
+                      mainAxisExtent: 128,
                     ),
                     itemBuilder: (BuildContext context, int index) {
                       final _UpcomingSocialFeature feat = _upcoming[index];
                       return Container(
                         padding: const EdgeInsets.all(16),
                         decoration: BoxDecoration(
-                          color: TabulandoColors.surface,
+                          color: pal.surface,
                           borderRadius: BorderRadius.circular(20),
                           border: Border.all(
-                            color: TabulandoColors.cardOutline,
-                            width: 2,
+                            color: pal.cardOutline,
+                            width: pal.borderWidth,
                           ),
-                          boxShadow: const <BoxShadow>[
+                          boxShadow: <BoxShadow>[
                             BoxShadow(
-                              color: TabulandoColors.cardRim,
-                              offset: Offset(0, 4),
+                              color: pal.cardRim,
+                              offset: const Offset(0, 4),
                             ),
                           ],
                         ),
@@ -213,7 +210,8 @@ class FriendsView extends StatelessWidget {
                               height: 54,
                               alignment: Alignment.center,
                               decoration: BoxDecoration(
-                                color: feat.bg,
+                                color: feat.accent
+                                    .withValues(alpha: pal.isDark ? 0.22 : 0.14),
                                 borderRadius: BorderRadius.circular(16),
                               ),
                               child: Text(
@@ -231,10 +229,10 @@ class FriendsView extends StatelessWidget {
                                     feat.title,
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontSize: 16,
                                       fontWeight: FontWeight.w900,
-                                      color: TabulandoColors.ink,
+                                      color: pal.ink,
                                     ),
                                   ),
                                   const SizedBox(height: 4),
@@ -242,10 +240,10 @@ class FriendsView extends StatelessWidget {
                                     feat.description,
                                     maxLines: 3,
                                     overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontSize: 13,
                                       fontWeight: FontWeight.w700,
-                                      color: TabulandoColors.mutedInk,
+                                      color: pal.mutedInk,
                                     ),
                                   ),
                                 ],
@@ -272,12 +270,10 @@ class _UpcomingSocialFeature {
     required this.title,
     required this.description,
     required this.accent,
-    required this.bg,
   });
 
   final String emoji;
   final String title;
   final String description;
   final Color accent;
-  final Color bg;
 }

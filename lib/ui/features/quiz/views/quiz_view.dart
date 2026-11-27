@@ -14,10 +14,10 @@ import '../../../core/widgets/gamified_widgets.dart';
 import '../../../core/widgets/tactile_button.dart';
 import '../view_models/quiz_view_model.dart';
 
-/// "Modo Corrida" timed quiz screen:
+/// "Modo Corrida" timed quiz screen (and Calm Mode when timer is disabled):
 /// - Instant verification on tap/key press (1-4 or A-D)
 /// - Correct answer plays chime, awards speed + combo points, resets timer, and auto-advances
-/// - Wrong answer turns that option red & locked while keeping the current question + timer running
+/// - Wrong answer turns that option red & locked while keeping the current question running
 class QuizView extends StatefulWidget {
   const QuizView({
     super.key,
@@ -129,7 +129,9 @@ class _QuizViewState extends State<QuizView> {
   }
 
   Widget _buildActiveQuiz(BuildContext context) {
+    final TabulandoPalette pal = TabulandoPalette.of(context);
     final MathQuestion q = _viewModel.currentQuestion;
+    final bool calmMode = _viewModel.isCalmMode;
     final double timerRatio = _viewModel.timerFraction;
     final Color timerColor = timerRatio > 0.5
         ? TabulandoColors.meadowGreen
@@ -143,16 +145,14 @@ class _QuizViewState extends State<QuizView> {
         : (hasWrongTry ? DuckMood.thinking : DuckMood.happy);
 
     final Color speechBg = _viewModel.isAdvancing
-        ? (_viewModel.lastWasCorrect
-            ? TabulandoColors.softMint
-            : TabulandoColors.softCoral)
-        : (hasWrongTry ? TabulandoColors.softCoral : TabulandoColors.softYellow);
+        ? (_viewModel.lastWasCorrect ? pal.softMint : pal.softCoral)
+        : (hasWrongTry ? pal.softCoral : pal.softYellow);
 
     final Color speechBorder = _viewModel.isAdvancing
         ? (_viewModel.lastWasCorrect
             ? TabulandoColors.meadowGreen
             : TabulandoColors.coralRed)
-        : (hasWrongTry ? TabulandoColors.coralRed : const Color(0xFFFFE082));
+        : (hasWrongTry ? TabulandoColors.coralRed : pal.yellowBorder);
 
     return Center(
       child: ConstrainedBox(
@@ -180,10 +180,10 @@ class _QuizViewState extends State<QuizView> {
                   const SizedBox(width: 10),
                   Text(
                     '${_viewModel.currentIndex + 1}/${_viewModel.totalQuestions}',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w900,
-                      color: TabulandoColors.mutedInk,
+                      color: pal.mutedInk,
                       fontFeatures: TabulandoTheme.tabularFigures,
                     ),
                   ),
@@ -194,18 +194,19 @@ class _QuizViewState extends State<QuizView> {
                           ? Icons.volume_up_rounded
                           : Icons.volume_off_rounded,
                       color: _viewModel.soundEnabled
-                          ? TabulandoColors.skyBlueRim
-                          : TabulandoColors.mutedInk,
+                          ? pal.skyText
+                          : pal.mutedInk,
                     ),
-                    tooltip:
-                        _viewModel.soundEnabled ? 'Silenciar sons' : 'Ativar sons',
+                    tooltip: _viewModel.soundEnabled
+                        ? 'Silenciar sons'
+                        : 'Ativar sons',
                     onPressed: _viewModel.toggleSound,
                   ),
                 ],
               ),
             ),
 
-            // Score + Combo + Timer strip
+            // Score + Combo + Timer (or Calm Mode) strip
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: SizedBox(
@@ -224,64 +225,93 @@ class _QuizViewState extends State<QuizView> {
                           icon: Icons.stars_rounded,
                           label: '${_viewModel.score} pts',
                           accentColor: TabulandoColors.duckYellowRim,
-                          backgroundColor: TabulandoColors.softYellow,
-                          borderColor: const Color(0xFFFFE082),
+                          backgroundColor: pal.softYellow,
+                          borderColor: pal.yellowBorder,
                         ),
                         if (_viewModel.combo >= 2)
                           StatChip(
                             icon: Icons.local_fire_department_rounded,
                             label: 'Combo ×${_viewModel.combo}',
                             accentColor: TabulandoColors.tangerine,
-                            backgroundColor: TabulandoColors.softOrange,
-                            borderColor: const Color(0xFFFFD8A8),
+                            backgroundColor: pal.softOrange,
+                            borderColor: pal.orangeBorder,
                           ),
                       ],
                     ),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 6,
-                      ),
-                      decoration: BoxDecoration(
-                        color: timerColor.withValues(alpha: 0.14),
-                        borderRadius: BorderRadius.circular(999),
-                        border: Border.all(color: timerColor, width: 2),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: <Widget>[
-                          Icon(
-                            Icons.timer_rounded,
-                            size: 18,
+                    if (calmMode)
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 6,
+                        ),
+                        decoration: BoxDecoration(
+                          color: pal.softMint,
+                          borderRadius: BorderRadius.circular(999),
+                          border: Border.all(
+                            color: TabulandoColors.meadowGreen,
+                            width: pal.borderWidth,
+                          ),
+                        ),
+                        child: Text(
+                          '🌿 Modo Calmo',
+                          style: TextStyle(
+                            fontSize: 13.5,
+                            fontWeight: FontWeight.w900,
+                            color: pal.greenText,
+                          ),
+                        ),
+                      )
+                    else
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 6,
+                        ),
+                        decoration: BoxDecoration(
+                          color: timerColor.withValues(alpha: 0.14),
+                          borderRadius: BorderRadius.circular(999),
+                          border: Border.all(
                             color: timerColor,
+                            width: pal.borderWidth,
                           ),
-                          const SizedBox(width: 5),
-                          Text(
-                            '${_viewModel.remainingSeconds}s',
-                            style: TextStyle(
-                              fontSize: 15,
-                              fontWeight: FontWeight.w900,
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: <Widget>[
+                            Icon(
+                              Icons.timer_rounded,
+                              size: 18,
                               color: timerColor,
-                              fontFeatures: TabulandoTheme.tabularFigures,
                             ),
-                          ),
-                        ],
+                            const SizedBox(width: 5),
+                            Text(
+                              '${_viewModel.remainingSeconds}s',
+                              style: TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.w900,
+                                color: timerColor,
+                                fontFeatures: TabulandoTheme.tabularFigures,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
                   ],
                 ),
               ),
             ),
-            const SizedBox(height: 8),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: GlossyProgressBar(
-                value: timerRatio,
-                color: timerColor,
-                height: 10,
-                animationDuration: const Duration(milliseconds: 90),
+            if (!calmMode) ...<Widget>[
+              const SizedBox(height: 8),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: GlossyProgressBar(
+                  value: timerRatio,
+                  color: timerColor,
+                  height: 10,
+                  animationDuration: const Duration(milliseconds: 90),
+                ),
               ),
-            ),
+            ],
 
             // Main quiz content
             Expanded(
@@ -303,23 +333,24 @@ class _QuizViewState extends State<QuizView> {
 
                     // Equation hero card
                     AnimatedContainer(
-                      duration: const Duration(milliseconds: 180),
+                      duration: pal.anim(const Duration(milliseconds: 180)),
                       padding: const EdgeInsets.symmetric(
                         vertical: 26,
                         horizontal: 20,
                       ),
                       decoration: BoxDecoration(
-                        color: _viewModel.isAdvancing && _viewModel.lastWasCorrect
-                            ? TabulandoColors.softMint
-                            : TabulandoColors.surface,
+                        color:
+                            _viewModel.isAdvancing && _viewModel.lastWasCorrect
+                                ? pal.softMint
+                                : pal.surface,
                         borderRadius: BorderRadius.circular(24),
                         border: Border.all(
                           color: _viewModel.isAdvancing
                               ? (_viewModel.lastWasCorrect
                                   ? TabulandoColors.meadowGreen
                                   : TabulandoColors.coralRed)
-                              : TabulandoColors.cardOutline,
-                          width: 2.5,
+                              : pal.cardOutline,
+                          width: pal.borderWidth + 0.5,
                         ),
                         boxShadow: <BoxShadow>[
                           BoxShadow(
@@ -327,7 +358,7 @@ class _QuizViewState extends State<QuizView> {
                                 ? (_viewModel.lastWasCorrect
                                     ? TabulandoColors.meadowGreenRim
                                     : TabulandoColors.coralRedRim)
-                                : TabulandoColors.cardRim,
+                                : pal.cardRim,
                             offset: const Offset(0, 5),
                           ),
                         ],
@@ -345,15 +376,17 @@ class _QuizViewState extends State<QuizView> {
                                   vertical: 4,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: TabulandoColors.softIce,
+                                  color: pal.softIce,
                                   borderRadius: BorderRadius.circular(999),
                                 ),
                                 child: Text(
-                                  '🏃 Modo Corrida • ${q.topicTag}',
-                                  style: const TextStyle(
+                                  calmMode
+                                      ? '🌿 Modo Calmo • ${q.topicTag}'
+                                      : '🏃 Modo Corrida • ${q.topicTag}',
+                                  style: TextStyle(
                                     fontSize: 13,
                                     fontWeight: FontWeight.w900,
-                                    color: TabulandoColors.skyBlueRim,
+                                    color: pal.skyText,
                                   ),
                                 ),
                               ),
@@ -387,10 +420,10 @@ class _QuizViewState extends State<QuizView> {
                                 ? '${q.factorA} × ${q.factorB} = ${q.correctAnswer}'
                                 : q.prompt,
                             textAlign: TextAlign.center,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 42,
                               fontWeight: FontWeight.w900,
-                              color: TabulandoColors.ink,
+                              color: pal.ink,
                               letterSpacing: 1.0,
                               fontFeatures: TabulandoTheme.tabularFigures,
                             ),
@@ -410,7 +443,7 @@ class _QuizViewState extends State<QuizView> {
                         crossAxisCount: 2,
                         crossAxisSpacing: 12,
                         mainAxisSpacing: 12,
-                        mainAxisExtent: 84,
+                        mainAxisExtent: 86,
                       ),
                       itemBuilder: (BuildContext context, int index) {
                         final int optionValue = q.options[index];
@@ -471,17 +504,18 @@ class _AnswerOptionTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Color bg = TabulandoColors.surface;
-    Color border = TabulandoColors.cardOutline;
-    Color rim = TabulandoColors.cardRim;
-    Color textColor = TabulandoColors.ink;
+    final TabulandoPalette pal = TabulandoPalette.of(context);
+    Color bg = pal.surface;
+    Color border = pal.cardOutline;
+    Color rim = pal.cardRim;
+    Color textColor = pal.ink;
     IconData? badgeIcon;
 
     if (isCorrectHighlight) {
-      bg = TabulandoColors.softMint;
+      bg = pal.softMint;
       border = TabulandoColors.meadowGreen;
       rim = TabulandoColors.meadowGreenRim;
-      textColor = TabulandoColors.meadowGreenRim;
+      textColor = pal.greenText;
       badgeIcon = Icons.check_circle_rounded;
     } else if (isWrongLocked) {
       bg = TabulandoColors.coralRed;
@@ -568,6 +602,7 @@ class _QuizResultSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final TabulandoPalette pal = TabulandoPalette.of(context);
     final bool celebrated = result.starsEarned >= 1;
     final String headline = switch (result.starsEarned) {
       3 => 'Perfeito! Você brilhou! 👑',
@@ -603,20 +638,20 @@ class _QuizResultSection extends StatelessWidget {
             Text(
               headline,
               textAlign: TextAlign.center,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 28,
                 fontWeight: FontWeight.w900,
-                color: TabulandoColors.ink,
+                color: pal.ink,
               ),
             ),
             const SizedBox(height: 6),
             Text(
               subtitle,
               textAlign: TextAlign.center,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 15,
                 fontWeight: FontWeight.w700,
-                color: TabulandoColors.mutedInk,
+                color: pal.mutedInk,
               ),
             ),
             const SizedBox(height: 22),
@@ -628,7 +663,7 @@ class _QuizResultSection extends StatelessWidget {
                     label: 'PONTOS',
                     value: '${result.totalScore}',
                     color: TabulandoColors.duckYellowRim,
-                    bg: TabulandoColors.softYellow,
+                    bg: pal.softYellow,
                   ),
                 ),
                 const SizedBox(width: 10),
@@ -636,8 +671,8 @@ class _QuizResultSection extends StatelessWidget {
                   child: _ResultMetricTile(
                     label: 'XP GANHO',
                     value: '+${result.xpEarned}',
-                    color: TabulandoColors.meadowGreenRim,
-                    bg: TabulandoColors.softMint,
+                    color: pal.greenText,
+                    bg: pal.softMint,
                   ),
                 ),
               ],
@@ -650,8 +685,8 @@ class _QuizResultSection extends StatelessWidget {
                     label: 'ACERTOS',
                     value:
                         '${result.correctCount}/${result.totalQuestions} (${result.accuracyPercent}%)',
-                    color: TabulandoColors.skyBlueRim,
-                    bg: TabulandoColors.softIce,
+                    color: pal.skyText,
+                    bg: pal.softIce,
                   ),
                 ),
                 const SizedBox(width: 10),
@@ -659,8 +694,8 @@ class _QuizResultSection extends StatelessWidget {
                   child: _ResultMetricTile(
                     label: 'MAIOR COMBO',
                     value: '×${result.maxCombo}',
-                    color: TabulandoColors.tangerineRim,
-                    bg: TabulandoColors.softOrange,
+                    color: pal.orangeText,
+                    bg: pal.softOrange,
                   ),
                 ),
               ],
@@ -671,22 +706,22 @@ class _QuizResultSection extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: TabulandoColors.softViolet,
+                  color: pal.softViolet,
                   borderRadius: BorderRadius.circular(20),
                   border: Border.all(
-                    color: TabulandoColors.violet.withValues(alpha: 0.45),
-                    width: 2,
+                    color: TabulandoColors.violet.withValues(alpha: 0.55),
+                    width: pal.borderWidth,
                   ),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
-                    const Text(
+                    Text(
                       '🏆 Nova medalha desbloqueada!',
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w900,
-                        color: TabulandoColors.violet,
+                        color: pal.violetText,
                       ),
                     ),
                     const SizedBox(height: 10),
@@ -703,10 +738,10 @@ class _QuizResultSection extends StatelessWidget {
                             Expanded(
                               child: Text(
                                 '${item.title} — ${item.description}',
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 14,
                                   fontWeight: FontWeight.w800,
-                                  color: TabulandoColors.ink,
+                                  color: pal.ink,
                                 ),
                               ),
                             ),
@@ -724,22 +759,22 @@ class _QuizResultSection extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: TabulandoColors.surface,
+                  color: pal.surface,
                   borderRadius: BorderRadius.circular(20),
                   border: Border.all(
-                    color: TabulandoColors.cardOutline,
-                    width: 2,
+                    color: pal.cardOutline,
+                    width: pal.borderWidth,
                   ),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
-                    const Text(
+                    Text(
                       'Contas para praticar mais:',
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w900,
-                        color: TabulandoColors.ink,
+                        color: pal.ink,
                       ),
                     ),
                     const SizedBox(height: 10),
@@ -760,10 +795,10 @@ class _QuizResultSection extends StatelessWidget {
                             Expanded(
                               child: Text(
                                 '${item.question.explanationText}  ($note)',
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 14.5,
                                   fontWeight: FontWeight.w800,
-                                  color: TabulandoColors.ink,
+                                  color: pal.ink,
                                   fontFeatures: TabulandoTheme.tabularFigures,
                                 ),
                               ),
@@ -813,12 +848,16 @@ class _ResultMetricTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final TabulandoPalette pal = TabulandoPalette.of(context);
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 12),
       decoration: BoxDecoration(
         color: bg,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: color.withValues(alpha: 0.4), width: 2),
+        border: Border.all(
+          color: color.withValues(alpha: 0.45),
+          width: pal.borderWidth,
+        ),
       ),
       child: Column(
         children: <Widget>[
@@ -835,10 +874,10 @@ class _ResultMetricTile extends StatelessWidget {
           Text(
             value,
             textAlign: TextAlign.center,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 20,
               fontWeight: FontWeight.w900,
-              color: TabulandoColors.ink,
+              color: pal.ink,
               fontFeatures: TabulandoTheme.tabularFigures,
             ),
           ),

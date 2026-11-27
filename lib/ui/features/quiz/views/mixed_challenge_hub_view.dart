@@ -35,10 +35,12 @@ class _MixedChallengeHubViewState extends State<MixedChallengeHubView> {
 
   @override
   Widget build(BuildContext context) {
+    final TabulandoPalette pal = TabulandoPalette.of(context);
     return ListenableBuilder(
       listenable: widget.progressRepository,
       builder: (BuildContext context, _) {
         final StudentProgress progress = widget.progressRepository.progress;
+        final bool calmMode = progress.settings.calmModeNoTimer;
         final String selectedName = _selectedTable == null
             ? 'Desafio Misto (1 ao 10)'
             : 'Tabuada do $_selectedTable';
@@ -50,21 +52,23 @@ class _MixedChallengeHubViewState extends State<MixedChallengeHubView> {
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(16, 18, 16, 28),
                 children: <Widget>[
-                  const Text(
-                    'Modo Corrida ⚡',
+                  Text(
+                    calmMode ? 'Modo Calmo 🌿' : 'Modo Corrida ⚡',
                     style: TextStyle(
                       fontSize: 26,
                       fontWeight: FontWeight.w900,
-                      color: TabulandoColors.ink,
+                      color: pal.ink,
                     ),
                   ),
                   const SizedBox(height: 4),
-                  const Text(
-                    'Responda rápido em sequência para multiplicar seus pontos! Se errar, a opção fica vermelha e você continua tentando.',
+                  Text(
+                    calmMode
+                        ? 'Modo Calmo (acessibilidade) ativo: sem cronômetro para você responder no seu ritmo!'
+                        : 'Responda rápido em sequência para multiplicar seus pontos! Se errar, a opção fica vermelha e você continua tentando.',
                     style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w700,
-                      color: TabulandoColors.mutedInk,
+                      color: pal.mutedInk,
                     ),
                   ),
                   const SizedBox(height: 16),
@@ -72,22 +76,23 @@ class _MixedChallengeHubViewState extends State<MixedChallengeHubView> {
                     mood: DuckMood.celebrating,
                     mascotSize: 78,
                     customization: progress.duckStyle,
-                    backgroundColor: TabulandoColors.softViolet,
-                    borderColor: TabulandoColors.violet.withValues(alpha: 0.4),
-                    message:
-                        'Escolha o modo e a velocidade do relógio. Eu fico na torcida!',
+                    backgroundColor: pal.softViolet,
+                    borderColor: TabulandoColors.violet.withValues(alpha: 0.5),
+                    message: calmMode
+                        ? 'Escolha a tabuada e pratique com calma. Eu fico na torcida!'
+                        : 'Escolha o modo e a velocidade do relógio. Eu fico na torcida!',
                     subtitle: progress.mixedBestScore > 0
                         ? 'Seu recorde no Misto: ${progress.mixedBestScore} pts'
                         : 'No modo Misto você ganha XP bônus!',
                     trailing: StarRating(stars: progress.mixedBestStars),
                   ),
                   const SizedBox(height: 22),
-                  const Text(
+                  Text(
                     '1. O que você quer treinar?',
                     style: TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.w900,
-                      color: TabulandoColors.ink,
+                      color: pal.ink,
                     ),
                   ),
                   const SizedBox(height: 10),
@@ -115,66 +120,69 @@ class _MixedChallengeHubViewState extends State<MixedChallengeHubView> {
                       }),
                     ],
                   ),
-                  const SizedBox(height: 22),
-                  const Text(
-                    '2. Qual a velocidade do cronômetro?',
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w900,
-                      color: TabulandoColors.ink,
+                  if (!calmMode) ...<Widget>[
+                    const SizedBox(height: 22),
+                    Text(
+                      '2. Qual a velocidade do cronômetro?',
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w900,
+                        color: pal.ink,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 10),
-                  Row(
-                    children: QuizSpeed.values.map((QuizSpeed item) {
-                      final bool active = item == _speed;
-                      return Expanded(
-                        child: Padding(
-                          padding: EdgeInsets.only(
-                            right: item == QuizSpeed.turbo ? 0 : 10,
-                          ),
-                          child: TactileSurface(
-                            onTap: () => setState(() => _speed = item),
-                            backgroundColor: active
-                                ? TabulandoColors.softYellow
-                                : TabulandoColors.surface,
-                            borderColor: active
-                                ? TabulandoColors.duckYellowRim
-                                : TabulandoColors.cardOutline,
-                            rimColor: active
-                                ? TabulandoColors.duckYellowRim
-                                : TabulandoColors.cardRim,
-                            padding: const EdgeInsets.symmetric(
-                              vertical: 14,
-                              horizontal: 8,
+                    const SizedBox(height: 10),
+                    Row(
+                      children: QuizSpeed.values.map((QuizSpeed item) {
+                        final bool active = item == _speed;
+                        return Expanded(
+                          child: Padding(
+                            padding: EdgeInsets.only(
+                              right: item == QuizSpeed.turbo ? 0 : 10,
                             ),
-                            child: Column(
-                              children: <Widget>[
-                                Text(
-                                  item.label,
-                                  style: const TextStyle(
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.w900,
-                                    color: TabulandoColors.ink,
+                            child: TactileSurface(
+                              onTap: () => setState(() => _speed = item),
+                              backgroundColor:
+                                  active ? pal.softYellow : pal.surface,
+                              borderColor: active
+                                  ? TabulandoColors.duckYellowRim
+                                  : pal.cardOutline,
+                              rimColor: active
+                                  ? TabulandoColors.duckYellowRim
+                                  : pal.cardRim,
+                              padding: const EdgeInsets.symmetric(
+                                vertical: 14,
+                                horizontal: 8,
+                              ),
+                              child: Column(
+                                children: <Widget>[
+                                  Text(
+                                    item.label,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w900,
+                                      color: pal.ink,
+                                    ),
                                   ),
-                                ),
-                                const SizedBox(height: 4),
-                                Text(
-                                  item.subtitle,
-                                  textAlign: TextAlign.center,
-                                  style: const TextStyle(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w800,
-                                    color: TabulandoColors.mutedInk,
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    item.subtitle,
+                                    textAlign: TextAlign.center,
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w800,
+                                      color: pal.mutedInk,
+                                    ),
                                   ),
-                                ),
-                              ],
+                                ],
+                              ),
                             ),
                           ),
-                        ),
-                      );
-                    }).toList(),
-                  ),
+                        );
+                      }).toList(),
+                    ),
+                  ],
                   const SizedBox(height: 26),
                   TactileButton(
                     label: 'Começar $selectedName',
@@ -217,11 +225,12 @@ class _ScopeChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final TabulandoPalette pal = TabulandoPalette.of(context);
     return TactileSurface(
       onTap: onTap,
-      backgroundColor: selected ? accent : TabulandoColors.surface,
-      borderColor: selected ? rim : TabulandoColors.cardOutline,
-      rimColor: selected ? rim : TabulandoColors.cardRim,
+      backgroundColor: selected ? accent : pal.surface,
+      borderColor: selected ? rim : pal.cardOutline,
+      rimColor: selected ? rim : pal.cardRim,
       borderRadius: 16,
       rimHeight: 3,
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
@@ -230,7 +239,7 @@ class _ScopeChip extends StatelessWidget {
         style: TextStyle(
           fontSize: 16,
           fontWeight: FontWeight.w900,
-          color: selected ? textColor : TabulandoColors.ink,
+          color: selected ? textColor : pal.ink,
           fontFeatures: TabulandoTheme.tabularFigures,
         ),
       ),

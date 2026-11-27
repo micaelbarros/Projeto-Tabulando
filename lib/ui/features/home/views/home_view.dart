@@ -20,16 +20,17 @@ class HomeView extends StatelessWidget {
   final ProgressRepository progressRepository;
 
   void _showUpcomingTrackModal(BuildContext context, EducationTrack track) {
+    final TabulandoPalette pal = TabulandoPalette.of(context);
     showDialog<void>(
       context: context,
       builder: (BuildContext dialogContext) {
         return Dialog(
-          backgroundColor: TabulandoColors.surface,
+          backgroundColor: pal.surface,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(24),
-            side: const BorderSide(
-              color: TabulandoColors.cardOutline,
-              width: 2.5,
+            side: BorderSide(
+              color: pal.cardOutline,
+              width: pal.borderWidth,
             ),
           ),
           child: ConstrainedBox(
@@ -39,7 +40,11 @@ class HomeView extends StatelessWidget {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: <Widget>[
-                  const DuckMascot(mood: DuckMood.thinking, size: 84),
+                  DuckMascot(
+                    mood: DuckMood.thinking,
+                    size: 84,
+                    customization: progressRepository.progress.duckStyle,
+                  ),
                   const SizedBox(height: 14),
                   Container(
                     padding: const EdgeInsets.symmetric(
@@ -47,35 +52,35 @@ class HomeView extends StatelessWidget {
                       vertical: 5,
                     ),
                     decoration: BoxDecoration(
-                      color: TabulandoColors.softViolet,
+                      color: pal.softViolet,
                       borderRadius: BorderRadius.circular(999),
                     ),
-                    child: const Text(
+                    child: Text(
                       'EM BREVE NO TABULANDO',
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w900,
-                        color: TabulandoColors.violet,
+                        color: pal.violetText,
                       ),
                     ),
                   ),
                   const SizedBox(height: 10),
                   Text(
                     track.title,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 22,
                       fontWeight: FontWeight.w900,
-                      color: TabulandoColors.ink,
+                      color: pal.ink,
                     ),
                   ),
                   const SizedBox(height: 6),
                   Text(
                     track.subtitle,
                     textAlign: TextAlign.center,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w600,
-                      color: TabulandoColors.mutedInk,
+                      color: pal.mutedInk,
                     ),
                   ),
                   const SizedBox(height: 16),
@@ -91,19 +96,19 @@ class HomeView extends StatelessWidget {
                               vertical: 7,
                             ),
                             decoration: BoxDecoration(
-                              color: TabulandoColors.canvas,
+                              color: pal.canvas,
                               borderRadius: BorderRadius.circular(14),
                               border: Border.all(
-                                color: TabulandoColors.cardOutline,
+                                color: pal.cardOutline,
                                 width: 1.5,
                               ),
                             ),
                             child: Text(
                               topic,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 13.5,
                                 fontWeight: FontWeight.w800,
-                                color: TabulandoColors.ink,
+                                color: pal.ink,
                               ),
                             ),
                           ),
@@ -127,6 +132,7 @@ class HomeView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final TabulandoPalette pal = TabulandoPalette.of(context);
     return ListenableBuilder(
       listenable: progressRepository,
       builder: (BuildContext context, _) {
@@ -179,7 +185,7 @@ class HomeView extends StatelessWidget {
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: <Widget>[
-                              const Expanded(
+                              Expanded(
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: <Widget>[
@@ -188,16 +194,16 @@ class HomeView extends StatelessWidget {
                                       style: TextStyle(
                                         fontSize: 22,
                                         fontWeight: FontWeight.w900,
-                                        color: TabulandoColors.ink,
+                                        color: pal.ink,
                                       ),
                                     ),
-                                    SizedBox(height: 2),
+                                    const SizedBox(height: 2),
                                     Text(
                                       'Toque para ver a tabuada e fazer o desafio com tempo',
                                       style: TextStyle(
                                         fontSize: 14,
                                         fontWeight: FontWeight.w700,
-                                        color: TabulandoColors.mutedInk,
+                                        color: pal.mutedInk,
                                       ),
                                     ),
                                   ],
@@ -209,20 +215,19 @@ class HomeView extends StatelessWidget {
                                   vertical: 6,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: TabulandoColors.softMint,
+                                  color: pal.softMint,
                                   borderRadius: BorderRadius.circular(999),
                                   border: Border.all(
-                                    color: TabulandoColors.meadowGreen
-                                        .withValues(alpha: 0.4),
+                                    color: pal.mintBorder,
                                     width: 1.5,
                                   ),
                                 ),
                                 child: Text(
                                   '$mastered/10',
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 13.5,
                                     fontWeight: FontWeight.w900,
-                                    color: TabulandoColors.meadowGreenRim,
+                                    color: pal.greenText,
                                     fontFeatures:
                                         TabulandoTheme.tabularFigures,
                                   ),
@@ -243,7 +248,7 @@ class HomeView extends StatelessWidget {
                         maxCrossAxisExtent: 230,
                         mainAxisSpacing: 14,
                         crossAxisSpacing: 14,
-                        mainAxisExtent: 176,
+                        mainAxisExtent: 182,
                       ),
                       delegate: SliverChildBuilderDelegate(
                         (BuildContext context, int index) {
@@ -277,6 +282,7 @@ class _TopStatusBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final TabulandoPalette pal = TabulandoPalette.of(context);
     final bool compact = MediaQuery.sizeOf(context).width < 760;
     return Wrap(
       spacing: 10,
@@ -308,22 +314,22 @@ class _TopStatusBar extends StatelessWidget {
               label:
                   '${progress.streakDays} ${progress.streakDays == 1 ? 'dia' : 'dias'}',
               accentColor: TabulandoColors.tangerine,
-              backgroundColor: TabulandoColors.softOrange,
-              borderColor: const Color(0xFFFFD8A8),
+              backgroundColor: pal.softOrange,
+              borderColor: pal.orangeBorder,
             ),
             StatChip(
               icon: Icons.bolt_rounded,
               label: '${progress.totalXp} XP',
               accentColor: TabulandoColors.duckYellowRim,
-              backgroundColor: TabulandoColors.softYellow,
-              borderColor: const Color(0xFFFFE082),
+              backgroundColor: pal.softYellow,
+              borderColor: pal.yellowBorder,
             ),
             StatChip(
               icon: Icons.star_rounded,
               label: '${progress.totalStars}/${progress.maxTableStars}',
               accentColor: TabulandoColors.skyBlue,
-              backgroundColor: TabulandoColors.softIce,
-              borderColor: const Color(0xFFBAE6FD),
+              backgroundColor: pal.softIce,
+              borderColor: pal.iceBorder,
             ),
           ],
         ),
@@ -339,6 +345,7 @@ class _TrackSelectorRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final TabulandoPalette pal = TabulandoPalette.of(context);
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       child: Row(
@@ -349,13 +356,10 @@ class _TrackSelectorRow extends StatelessWidget {
             child: TactileSurface(
               onTap: active ? null : () => onLockedTap(track),
               backgroundColor:
-                  active ? TabulandoColors.meadowGreen : TabulandoColors.surface,
-              borderColor: active
-                  ? TabulandoColors.meadowGreenRim
-                  : TabulandoColors.cardOutline,
-              rimColor: active
-                  ? TabulandoColors.meadowGreenRim
-                  : TabulandoColors.cardRim,
+                  active ? TabulandoColors.meadowGreen : pal.surface,
+              borderColor:
+                  active ? TabulandoColors.meadowGreenRim : pal.cardOutline,
+              rimColor: active ? TabulandoColors.meadowGreenRim : pal.cardRim,
               borderRadius: 16,
               rimHeight: 3,
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
@@ -365,7 +369,7 @@ class _TrackSelectorRow extends StatelessWidget {
                   Icon(
                     active ? Icons.check_circle_rounded : Icons.lock_rounded,
                     size: 18,
-                    color: active ? Colors.white : TabulandoColors.mutedInk,
+                    color: active ? Colors.white : pal.mutedInk,
                   ),
                   const SizedBox(width: 7),
                   Text(
@@ -373,7 +377,7 @@ class _TrackSelectorRow extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 14.5,
                       fontWeight: FontWeight.w900,
-                      color: active ? Colors.white : TabulandoColors.ink,
+                      color: active ? Colors.white : pal.ink,
                     ),
                   ),
                   if (!active) ...<Widget>[
@@ -384,15 +388,15 @@ class _TrackSelectorRow extends StatelessWidget {
                         vertical: 2,
                       ),
                       decoration: BoxDecoration(
-                        color: TabulandoColors.softViolet,
+                        color: pal.softViolet,
                         borderRadius: BorderRadius.circular(999),
                       ),
                       child: Text(
                         track.badgeText,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w900,
-                          color: TabulandoColors.violet,
+                          color: pal.violetText,
                         ),
                       ),
                     ),
@@ -490,7 +494,7 @@ class _MixedChallengeBanner extends StatelessWidget {
               ),
               const SizedBox(height: 4),
               const Text(
-                '10 contas aleatórias com 4 alternativas e cronômetro para turbinar seu raciocínio!',
+                'Contas aleatórias com 4 alternativas para turbinar seu raciocínio!',
                 style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w700,
@@ -543,6 +547,7 @@ class _TableTileCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final TabulandoPalette pal = TabulandoPalette.of(context);
     final Color accent = TabulandoColors.tableAccent(tableNumber);
     final Color rim = TabulandoColors.tableRim(tableNumber);
     final Color badgeText = TabulandoColors.tableForeground(tableNumber);
@@ -607,17 +612,17 @@ class _TableTileCard extends StatelessWidget {
                         vertical: 3,
                       ),
                       decoration: BoxDecoration(
-                        color: TabulandoColors.softIce,
+                        color: pal.softIce,
                         borderRadius: BorderRadius.circular(999),
                       ),
-                      child: const Text(
+                      child: Text(
                         'Novo',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w900,
-                          color: TabulandoColors.skyBlueRim,
+                          color: pal.skyText,
                         ),
                       ),
                     ),
@@ -630,10 +635,10 @@ class _TableTileCard extends StatelessWidget {
             'Tabuada do $tableNumber',
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 16.5,
               fontWeight: FontWeight.w900,
-              color: TabulandoColors.ink,
+              color: pal.ink,
             ),
           ),
           const SizedBox(height: 6),
@@ -649,10 +654,10 @@ class _TableTileCard extends StatelessWidget {
             statusLabel,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w800,
-              color: TabulandoColors.mutedInk,
+              color: pal.mutedInk,
             ),
           ),
         ],

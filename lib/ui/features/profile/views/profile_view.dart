@@ -42,29 +42,32 @@ class _ProfileViewState extends State<ProfileView> {
   final Random _random = Random();
 
   Future<void> _editNameDialog(BuildContext context, String currentName) async {
+    final TabulandoPalette pal = TabulandoPalette.of(context);
     final TextEditingController controller =
         TextEditingController(text: currentName);
     final String? saved = await showDialog<String>(
       context: context,
       builder: (BuildContext dialogContext) {
         return AlertDialog(
-          backgroundColor: TabulandoColors.surface,
+          backgroundColor: pal.surface,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(22),
+            side: BorderSide(color: pal.cardOutline, width: pal.borderWidth),
           ),
-          title: const Text(
+          title: Text(
             'Nome do seu Patinho',
-            style: TextStyle(fontWeight: FontWeight.w900),
+            style: TextStyle(fontWeight: FontWeight.w900, color: pal.ink),
           ),
           content: TextField(
             controller: controller,
             maxLength: 20,
             autofocus: true,
+            style: TextStyle(color: pal.ink, fontWeight: FontWeight.w800),
             textCapitalization: TextCapitalization.words,
             decoration: InputDecoration(
               hintText: 'Ex.: Lucas, Sofia, Quack...',
               filled: true,
-              fillColor: TabulandoColors.canvas,
+              fillColor: pal.canvas,
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(14),
               ),
@@ -110,12 +113,18 @@ class _ProfileViewState extends State<ProfileView> {
 
   @override
   Widget build(BuildContext context) {
+    final TabulandoPalette pal = TabulandoPalette.of(context);
     return ListenableBuilder(
       listenable: widget.progressRepository,
       builder: (BuildContext context, _) {
         final StudentProgress progress = widget.progressRepository.progress;
         final DuckCustomization style = progress.duckStyle;
         final int unlockedCount = progress.unlockedAchievementIds.length;
+        final Color backdropAccent = Color(style.backdrop.colorValue);
+        final Color backdropStageBg = pal.backdropSurface(
+          backdropAccent,
+          Color(style.backdrop.tintValue),
+        );
 
         return SafeArea(
           child: Center(
@@ -127,14 +136,14 @@ class _ProfileViewState extends State<ProfileView> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: <Widget>[
-                      const Expanded(
+                      Expanded(
                         child: Text(
                           'Meu Perfil & Patinho',
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             fontSize: 26,
                             fontWeight: FontWeight.w900,
-                            color: TabulandoColors.ink,
+                            color: pal.ink,
                           ),
                         ),
                       ),
@@ -152,17 +161,15 @@ class _ProfileViewState extends State<ProfileView> {
                   Container(
                     padding: const EdgeInsets.all(20),
                     decoration: BoxDecoration(
-                      color: Color(style.backdrop.tintValue),
+                      color: backdropStageBg,
                       borderRadius: BorderRadius.circular(26),
                       border: Border.all(
-                        color: Color(style.backdrop.colorValue)
-                            .withValues(alpha: 0.65),
-                        width: 2.5,
+                        color: backdropAccent.withValues(alpha: 0.7),
+                        width: pal.borderWidth + 0.5,
                       ),
                       boxShadow: <BoxShadow>[
                         BoxShadow(
-                          color: Color(style.backdrop.colorValue)
-                              .withValues(alpha: 0.35),
+                          color: backdropAccent.withValues(alpha: 0.35),
                           offset: const Offset(0, 5),
                         ),
                       ],
@@ -222,19 +229,19 @@ class _ProfileViewState extends State<ProfileView> {
                                   child: Text(
                                     progress.studentName,
                                     overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontSize: 24,
                                       fontWeight: FontWeight.w900,
-                                      color: TabulandoColors.ink,
+                                      color: pal.ink,
                                     ),
                                   ),
                                 ),
                                 const SizedBox(width: 6),
                                 IconButton(
-                                  icon: const Icon(
+                                  icon: Icon(
                                     Icons.edit_rounded,
                                     size: 20,
-                                    color: TabulandoColors.skyBlueRim,
+                                    color: pal.skyText,
                                   ),
                                   tooltip: 'Editar nome',
                                   onPressed: () => _editNameDialog(
@@ -250,19 +257,19 @@ class _ProfileViewState extends State<ProfileView> {
                                 vertical: 4,
                               ),
                               decoration: BoxDecoration(
-                                color: Colors.white,
+                                color: pal.surface,
                                 borderRadius: BorderRadius.circular(999),
                                 border: Border.all(
-                                  color: TabulandoColors.cardOutline,
+                                  color: pal.cardOutline,
                                   width: 1.5,
                                 ),
                               ),
                               child: Text(
                                 'Nível ${progress.level} • ${progress.rankTitle}',
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 13,
                                   fontWeight: FontWeight.w900,
-                                  color: TabulandoColors.tangerineRim,
+                                  color: pal.orangeText,
                                 ),
                               ),
                             ),
@@ -274,10 +281,10 @@ class _ProfileViewState extends State<ProfileView> {
                             const SizedBox(height: 6),
                             Text(
                               '${progress.totalXp} XP total • ${progress.xpIntoLevel}/250 XP para o próximo nível',
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 13,
                                 fontWeight: FontWeight.w800,
-                                color: TabulandoColors.mutedInk,
+                                color: pal.mutedInk,
                                 fontFeatures: TabulandoTheme.tabularFigures,
                               ),
                             ),
@@ -294,16 +301,16 @@ class _ProfileViewState extends State<ProfileView> {
                                   label:
                                       '${progress.totalStars}/${progress.maxTableStars} estrelas',
                                   accentColor: TabulandoColors.duckYellowRim,
-                                  backgroundColor: Colors.white,
-                                  borderColor: const Color(0xFFFFE082),
+                                  backgroundColor: pal.surface,
+                                  borderColor: pal.yellowBorder,
                                 ),
                                 StatChip(
                                   icon: Icons.check_circle_rounded,
                                   label:
                                       '${progress.totalCorrectAnswers} acertos',
                                   accentColor: TabulandoColors.meadowGreen,
-                                  backgroundColor: Colors.white,
-                                  borderColor: const Color(0xFFB7F0A5),
+                                  backgroundColor: pal.surface,
+                                  borderColor: pal.mintBorder,
                                 ),
                               ],
                             ),
@@ -331,21 +338,21 @@ class _ProfileViewState extends State<ProfileView> {
                   ),
 
                   const SizedBox(height: 22),
-                  const Text(
+                  Text(
                     'Guarda-Roupa do Patinho',
                     style: TextStyle(
                       fontSize: 20,
                       fontWeight: FontWeight.w900,
-                      color: TabulandoColors.ink,
+                      color: pal.ink,
                     ),
                   ),
                   const SizedBox(height: 4),
-                  const Text(
+                  Text(
                     'Escolha chapéus, roupas, óculos e cores — seu Patinho usa o visual em todo o app!',
                     style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w700,
-                      color: TabulandoColors.mutedInk,
+                      color: pal.mutedInk,
                     ),
                   ),
                   const SizedBox(height: 12),
@@ -359,15 +366,13 @@ class _ProfileViewState extends State<ProfileView> {
                       final bool selected = cat == _category;
                       return TactileSurface(
                         onTap: () => setState(() => _category = cat),
-                        backgroundColor: selected
-                            ? TabulandoColors.skyBlue
-                            : TabulandoColors.surface,
+                        backgroundColor:
+                            selected ? TabulandoColors.skyBlue : pal.surface,
                         borderColor: selected
                             ? TabulandoColors.skyBlueRim
-                            : TabulandoColors.cardOutline,
-                        rimColor: selected
-                            ? TabulandoColors.skyBlueRim
-                            : TabulandoColors.cardRim,
+                            : pal.cardOutline,
+                        rimColor:
+                            selected ? TabulandoColors.skyBlueRim : pal.cardRim,
                         borderRadius: 16,
                         rimHeight: 3,
                         padding: const EdgeInsets.symmetric(
@@ -379,9 +384,7 @@ class _ProfileViewState extends State<ProfileView> {
                           style: TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.w900,
-                            color: selected
-                                ? Colors.white
-                                : TabulandoColors.ink,
+                            color: selected ? Colors.white : pal.ink,
                           ),
                         ),
                       );
@@ -395,10 +398,10 @@ class _ProfileViewState extends State<ProfileView> {
                   const SizedBox(height: 26),
                   Text(
                     'Medalhas ($unlockedCount/${Achievement.catalog.length})',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 20,
                       fontWeight: FontWeight.w900,
-                      color: TabulandoColors.ink,
+                      color: pal.ink,
                     ),
                   ),
                   const SizedBox(height: 12),
@@ -411,7 +414,7 @@ class _ProfileViewState extends State<ProfileView> {
                       maxCrossAxisExtent: 290,
                       crossAxisSpacing: 12,
                       mainAxisSpacing: 12,
-                      mainAxisExtent: 118,
+                      mainAxisExtent: 122,
                     ),
                     itemBuilder: (BuildContext context, int index) {
                       final Achievement badge = Achievement.catalog[index];
@@ -422,15 +425,13 @@ class _ProfileViewState extends State<ProfileView> {
                       return Container(
                         padding: const EdgeInsets.all(14),
                         decoration: BoxDecoration(
-                          color: unlocked
-                              ? TabulandoColors.surface
-                              : TabulandoColors.canvas,
+                          color: unlocked ? pal.surface : pal.canvas,
                           borderRadius: BorderRadius.circular(20),
                           border: Border.all(
                             color: unlocked
-                                ? accent.withValues(alpha: 0.6)
-                                : TabulandoColors.cardOutline,
-                            width: 2,
+                                ? accent.withValues(alpha: 0.65)
+                                : pal.cardOutline,
+                            width: pal.borderWidth,
                           ),
                           boxShadow: unlocked
                               ? <BoxShadow>[
@@ -450,11 +451,11 @@ class _ProfileViewState extends State<ProfileView> {
                               decoration: BoxDecoration(
                                 color: unlocked
                                     ? accent.withValues(alpha: 0.18)
-                                    : TabulandoColors.cardOutline,
+                                    : pal.cardOutline,
                                 borderRadius: BorderRadius.circular(16),
                               ),
                               child: Opacity(
-                                opacity: unlocked ? 1.0 : 0.4,
+                                opacity: unlocked ? 1.0 : 0.45,
                                 child: Text(
                                   badge.emoji,
                                   style: const TextStyle(fontSize: 24),
@@ -478,8 +479,8 @@ class _ProfileViewState extends State<ProfileView> {
                                             fontSize: 14.5,
                                             fontWeight: FontWeight.w900,
                                             color: unlocked
-                                                ? TabulandoColors.ink
-                                                : TabulandoColors.mutedInk,
+                                                ? pal.ink
+                                                : pal.mutedInk,
                                           ),
                                         ),
                                       ),
@@ -496,10 +497,10 @@ class _ProfileViewState extends State<ProfileView> {
                                     badge.description,
                                     maxLines: 2,
                                     overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontSize: 12,
                                       fontWeight: FontWeight.w700,
-                                      color: TabulandoColors.mutedInk,
+                                      color: pal.mutedInk,
                                     ),
                                   ),
                                 ],
@@ -571,7 +572,7 @@ class _ProfileViewState extends State<ProfileView> {
       crossAxisCount: MediaQuery.sizeOf(context).width >= 680 ? 3 : 2,
       crossAxisSpacing: 12,
       mainAxisSpacing: 12,
-      childAspectRatio: 2.05,
+      childAspectRatio: 2.0,
       children: tiles,
     );
   }
@@ -590,16 +591,17 @@ class _MoodPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final TabulandoPalette pal = TabulandoPalette.of(context);
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(999),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
         decoration: BoxDecoration(
-          color: selected ? TabulandoColors.ink : Colors.white,
+          color: selected ? pal.ink : pal.surface,
           borderRadius: BorderRadius.circular(999),
           border: Border.all(
-            color: selected ? TabulandoColors.ink : TabulandoColors.cardOutline,
+            color: selected ? pal.ink : pal.cardOutline,
             width: 1.5,
           ),
         ),
@@ -608,7 +610,7 @@ class _MoodPill extends StatelessWidget {
           style: TextStyle(
             fontSize: 12,
             fontWeight: FontWeight.w900,
-            color: selected ? Colors.white : TabulandoColors.ink,
+            color: selected ? pal.surface : pal.ink,
           ),
         ),
       ),
@@ -634,14 +636,12 @@ class _WardrobeItemTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final TabulandoPalette pal = TabulandoPalette.of(context);
     return TactileSurface(
       onTap: onTap,
-      backgroundColor:
-          selected ? TabulandoColors.softMint : TabulandoColors.surface,
-      borderColor:
-          selected ? TabulandoColors.meadowGreen : TabulandoColors.cardOutline,
-      rimColor:
-          selected ? TabulandoColors.meadowGreenRim : TabulandoColors.cardRim,
+      backgroundColor: selected ? pal.softMint : pal.surface,
+      borderColor: selected ? TabulandoColors.meadowGreen : pal.cardOutline,
+      rimColor: selected ? TabulandoColors.meadowGreenRim : pal.cardRim,
       borderRadius: 18,
       rimHeight: 3,
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
@@ -654,7 +654,7 @@ class _WardrobeItemTile extends StatelessWidget {
               decoration: BoxDecoration(
                 color: colorSwatch,
                 shape: BoxShape.circle,
-                border: Border.all(color: TabulandoColors.ink, width: 2),
+                border: Border.all(color: pal.ink, width: 2),
               ),
             )
           else
@@ -668,9 +668,7 @@ class _WardrobeItemTile extends StatelessWidget {
               style: TextStyle(
                 fontSize: 14.5,
                 fontWeight: FontWeight.w900,
-                color: selected
-                    ? TabulandoColors.meadowGreenRim
-                    : TabulandoColors.ink,
+                color: selected ? pal.greenText : pal.ink,
               ),
             ),
           ),

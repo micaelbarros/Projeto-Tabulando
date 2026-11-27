@@ -60,6 +60,7 @@ class _LearnTableViewState extends State<LearnTableView> {
 
   @override
   Widget build(BuildContext context) {
+    final TabulandoPalette pal = TabulandoPalette.of(context);
     final int n = widget.tableNumber.clamp(1, 10);
     final Color accent = TabulandoColors.tableAccent(n);
     final Color rim = TabulandoColors.tableRim(n);
@@ -126,13 +127,13 @@ class _LearnTableViewState extends State<LearnTableView> {
                     ? Icons.visibility_rounded
                     : Icons.visibility_off_rounded,
                 size: 18,
-                color: TabulandoColors.skyBlueRim,
+                color: pal.skyText,
               ),
               label: Text(
                 _flashcardMode ? 'Mostrar' : 'Flashcard',
-                style: const TextStyle(
+                style: TextStyle(
                   fontWeight: FontWeight.w900,
-                  color: TabulandoColors.skyBlueRim,
+                  color: pal.skyText,
                 ),
               ),
             ),
@@ -160,7 +161,7 @@ class _LearnTableViewState extends State<LearnTableView> {
                         : 'Toque em qualquer conta da tabuada do $n para ver como ela funciona!',
                     subtitle: tp.attempts > 0
                         ? 'Seu melhor resultado: ${tp.bestScore} pts • ${tp.bestStars}/3 estrelas'
-                        : 'Explore a tabuada e depois encare o Modo Teste!',
+                        : 'Explore a tabuada e depois encare o Modo Corrida!',
                     trailing: StarRating(stars: tp.bestStars, size: 20),
                   ),
                   const SizedBox(height: 16),
@@ -174,12 +175,12 @@ class _LearnTableViewState extends State<LearnTableView> {
                     rim: rim,
                   ),
                   const SizedBox(height: 20),
-                  const Text(
+                  Text(
                     'Tabuada completa (1 ao 10)',
                     style: TextStyle(
                       fontSize: 19,
                       fontWeight: FontWeight.w900,
-                      color: TabulandoColors.ink,
+                      color: pal.ink,
                     ),
                   ),
                   const SizedBox(height: 10),
@@ -205,15 +206,14 @@ class _LearnTableViewState extends State<LearnTableView> {
 
                           return TactileSurface(
                             onTap: () => _selectMultiplier(mult),
-                            backgroundColor: selected
-                                ? TabulandoColors.softIce
-                                : TabulandoColors.surface,
+                            backgroundColor:
+                                selected ? pal.softIce : pal.surface,
                             borderColor: selected
                                 ? TabulandoColors.skyBlue
-                                : TabulandoColors.cardOutline,
+                                : pal.cardOutline,
                             rimColor: selected
                                 ? TabulandoColors.skyBlueRim
-                                : TabulandoColors.cardRim,
+                                : pal.cardRim,
                             borderRadius: 16,
                             rimHeight: 3,
                             padding: const EdgeInsets.symmetric(
@@ -226,9 +226,7 @@ class _LearnTableViewState extends State<LearnTableView> {
                                 style: TextStyle(
                                   fontSize: 18,
                                   fontWeight: FontWeight.w900,
-                                  color: selected
-                                      ? TabulandoColors.skyBlueRim
-                                      : TabulandoColors.ink,
+                                  color: selected ? pal.skyText : pal.ink,
                                   fontFeatures: TabulandoTheme.tabularFigures,
                                 ),
                               ),
@@ -242,37 +240,37 @@ class _LearnTableViewState extends State<LearnTableView> {
                   Container(
                     padding: const EdgeInsets.all(18),
                     decoration: BoxDecoration(
-                      color: TabulandoColors.surface,
+                      color: pal.surface,
                       borderRadius: BorderRadius.circular(22),
                       border: Border.all(
-                        color: TabulandoColors.cardOutline,
-                        width: 2,
+                        color: pal.cardOutline,
+                        width: pal.borderWidth,
                       ),
-                      boxShadow: const <BoxShadow>[
+                      boxShadow: <BoxShadow>[
                         BoxShadow(
-                          color: TabulandoColors.cardRim,
-                          offset: Offset(0, 4),
+                          color: pal.cardRim,
+                          offset: const Offset(0, 4),
                         ),
                       ],
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: <Widget>[
-                        const Text(
+                        Text(
                           'Pronto para o Modo Corrida?',
                           style: TextStyle(
                             fontSize: 19,
                             fontWeight: FontWeight.w900,
-                            color: TabulandoColors.ink,
+                            color: pal.ink,
                           ),
                         ),
                         const SizedBox(height: 4),
-                        const Text(
+                        Text(
                           'Acertou → som alegre, reinicia o tempo e avança! Rápido e em sequência vale muito mais pontos.',
                           style: TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.w700,
-                            color: TabulandoColors.mutedInk,
+                            color: pal.mutedInk,
                           ),
                         ),
                         const SizedBox(height: 14),
@@ -287,15 +285,14 @@ class _LearnTableViewState extends State<LearnTableView> {
                                 child: TactileSurface(
                                   onTap: () =>
                                       setState(() => _selectedSpeed = speed),
-                                  backgroundColor: active
-                                      ? TabulandoColors.softYellow
-                                      : TabulandoColors.canvas,
+                                  backgroundColor:
+                                      active ? pal.softYellow : pal.canvas,
                                   borderColor: active
                                       ? TabulandoColors.duckYellowRim
-                                      : TabulandoColors.cardOutline,
+                                      : pal.cardOutline,
                                   rimColor: active
                                       ? TabulandoColors.duckYellowRim
-                                      : TabulandoColors.cardRim,
+                                      : pal.cardRim,
                                   borderRadius: 14,
                                   rimHeight: 3,
                                   padding: const EdgeInsets.symmetric(
@@ -306,20 +303,22 @@ class _LearnTableViewState extends State<LearnTableView> {
                                     children: <Widget>[
                                       Text(
                                         speed.label,
-                                        style: const TextStyle(
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
                                           fontSize: 14,
                                           fontWeight: FontWeight.w900,
-                                          color: TabulandoColors.ink,
+                                          color: pal.ink,
                                         ),
                                       ),
                                       const SizedBox(height: 2),
                                       Text(
                                         speed.subtitle,
                                         textAlign: TextAlign.center,
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                           fontSize: 11.5,
                                           fontWeight: FontWeight.w800,
-                                          color: TabulandoColors.mutedInk,
+                                          color: pal.mutedInk,
                                         ),
                                       ),
                                     ],
@@ -372,12 +371,16 @@ class _VisualMultiplicationCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final TabulandoPalette pal = TabulandoPalette.of(context);
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: TabulandoColors.surface,
+        color: pal.surface,
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: accent.withValues(alpha: 0.45), width: 2.5),
+        border: Border.all(
+          color: accent.withValues(alpha: pal.highContrast ? 0.85 : 0.45),
+          width: pal.borderWidth + 0.5,
+        ),
         boxShadow: <BoxShadow>[
           BoxShadow(
             color: rim.withValues(alpha: 0.35),
@@ -391,10 +394,10 @@ class _VisualMultiplicationCard extends StatelessWidget {
             showAnswer
                 ? '$tableNumber × $multiplier = $product'
                 : '$tableNumber × $multiplier = ?',
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 34,
               fontWeight: FontWeight.w900,
-              color: TabulandoColors.ink,
+              color: pal.ink,
               fontFeatures: TabulandoTheme.tabularFigures,
             ),
           ),
@@ -404,10 +407,10 @@ class _VisualMultiplicationCard extends StatelessWidget {
                 ? '$multiplier ${multiplier == 1 ? 'grupo' : 'grupos'} de $tableNumber  •  $repeatedAddition = $product'
                 : 'Toque novamente na conta abaixo para revelar o resultado!',
             textAlign: TextAlign.center,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 14.5,
               fontWeight: FontWeight.w800,
-              color: TabulandoColors.mutedInk,
+              color: pal.mutedInk,
             ),
           ),
           const SizedBox(height: 14),
@@ -419,10 +422,10 @@ class _VisualMultiplicationCard extends StatelessWidget {
               return Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
                 decoration: BoxDecoration(
-                  color: accent.withValues(alpha: 0.12),
+                  color: accent.withValues(alpha: pal.isDark ? 0.2 : 0.12),
                   borderRadius: BorderRadius.circular(14),
                   border: Border.all(
-                    color: accent.withValues(alpha: 0.45),
+                    color: accent.withValues(alpha: 0.55),
                     width: 1.5,
                   ),
                 ),

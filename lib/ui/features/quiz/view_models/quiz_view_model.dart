@@ -28,7 +28,9 @@ class QuizViewModel extends ChangeNotifier {
   })  : _progressRepository = progressRepository,
         _generator = generator ?? MultiplicationGenerator(),
         _soundService = soundService ?? createDefaultSoundService(),
-        _enableTimer = enableTimer,
+        _calmMode = progressRepository.progress.settings.calmModeNoTimer,
+        _enableTimer =
+            enableTimer && !progressRepository.progress.settings.calmModeNoTimer,
         _correctAdvanceDelay = correctAdvanceDelay,
         _timeoutAdvanceDelay = timeoutAdvanceDelay {
     _soundEnabled = progressRepository.progress.settings.soundEnabled;
@@ -44,6 +46,7 @@ class QuizViewModel extends ChangeNotifier {
   final ProgressRepository _progressRepository;
   final MultiplicationGenerator _generator;
   final SoundService _soundService;
+  final bool _calmMode;
   final bool _enableTimer;
   final Duration _correctAdvanceDelay;
   final Duration _timeoutAdvanceDelay;
@@ -82,6 +85,7 @@ class QuizViewModel extends ChangeNotifier {
   MathQuestion get currentQuestion => _questions[_currentIndex];
 
   bool get soundEnabled => _soundEnabled;
+  bool get isCalmMode => _calmMode;
   int get score => _score;
   int get combo => _combo;
   int get maxCombo => _maxCombo;
@@ -130,18 +134,22 @@ class QuizViewModel extends ChangeNotifier {
     }
 
     if (_wrongSelectedOptions.isNotEmpty) {
-      return 'Ops, $_lastWrongOption não é! Continue tentando antes do tempo acabar!';
+      return _calmMode
+          ? 'Ops, $_lastWrongOption não é! Respire fundo e tente outra opção.'
+          : 'Ops, $_lastWrongOption não é! Continue tentando antes do tempo acabar!';
     }
 
     if (_combo >= 3) {
       return 'Quack! Combo ×$_combo acertos seguidos! Mantenha o ritmo!';
     }
 
-    if (remainingSeconds <= 3) {
+    if (!_calmMode && remainingSeconds <= 3) {
       return 'Corre, o relógio está acabando! Você consegue!';
     }
 
-    return 'Modo Corrida! Quanto é ${currentQuestion.factorA} × ${currentQuestion.factorB}?';
+    return _calmMode
+        ? 'Modo Calmo! Sem pressa — quanto é ${currentQuestion.factorA} × ${currentQuestion.factorB}?'
+        : 'Modo Corrida! Quanto é ${currentQuestion.factorA} × ${currentQuestion.factorB}?';
   }
 
   void toggleSound() {
