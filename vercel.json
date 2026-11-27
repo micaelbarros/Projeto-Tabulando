@@ -1,4 +1,7 @@
 {
+  "installCommand": "echo 'Skipping npm install for Flutter Web'",
+  "buildCommand": "bash vercel_build.sh",
+  "outputDirectory": "build/web",
   "rewrites": [
     {
       "source": "/(.*)",
