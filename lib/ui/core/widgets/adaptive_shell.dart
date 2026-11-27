@@ -7,8 +7,9 @@ import '../theme/app_theme.dart';
 import 'duck_mascot.dart';
 import 'gamified_widgets.dart';
 
-/// Adaptive navigation shell: Duolingo-style left sidebar on PC/tablet (>=760px)
-/// and tactile bottom bar on mobile (<760px).
+/// Adaptive 5-tab navigation shell:
+/// - PC/tablet (>=760px): Duolingo-style left sidebar with live customized Duck
+/// - Mobile (<760px): clean 5-tab bottom navigation bar
 class AdaptiveAppShell extends StatelessWidget {
   const AdaptiveAppShell({
     super.key,
@@ -58,69 +59,89 @@ class AdaptiveAppShell extends StatelessWidget {
             child: SafeArea(
               child: Padding(
                 padding: const EdgeInsets.all(18),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: <Widget>[
-                    const Row(
+                child: ListenableBuilder(
+                  listenable: progressRepository,
+                  builder: (BuildContext context, _) {
+                    final StudentProgress p = progressRepository.progress;
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: <Widget>[
-                        DuckMascot(size: 48),
-                        SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: <Widget>[
-                              Text(
-                                'Tabulando',
-                                style: TextStyle(
-                                  fontSize: 22,
-                                  fontWeight: FontWeight.w900,
-                                  color: TabulandoColors.meadowGreen,
-                                  letterSpacing: -0.3,
-                                ),
+                        Row(
+                          children: <Widget>[
+                            DuckMascot(
+                              size: 48,
+                              customization: p.duckStyle,
+                            ),
+                            const SizedBox(width: 12),
+                            const Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: <Widget>[
+                                  Text(
+                                    'Tabulando',
+                                    style: TextStyle(
+                                      fontSize: 22,
+                                      fontWeight: FontWeight.w900,
+                                      color: TabulandoColors.meadowGreen,
+                                      letterSpacing: -0.3,
+                                    ),
+                                  ),
+                                  Text(
+                                    'Matemática Lúdica',
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w800,
+                                      color: TabulandoColors.mutedInk,
+                                    ),
+                                  ),
+                                ],
                               ),
-                              Text(
-                                'Matemática Lúdica',
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w800,
-                                  color: TabulandoColors.mutedInk,
-                                ),
-                              ),
-                            ],
-                          ),
+                            ),
+                          ],
                         ),
-                      ],
-                    ),
-                    const SizedBox(height: 28),
-                    _SidebarNavItem(
-                      icon: Icons.map_rounded,
-                      label: 'Trilha',
-                      accentColor: TabulandoColors.meadowGreen,
-                      selected: navigationShell.currentIndex == 0,
-                      onTap: () => _onSelectTab(0),
-                    ),
-                    const SizedBox(height: 10),
-                    _SidebarNavItem(
-                      icon: Icons.bolt_rounded,
-                      label: 'Desafio Rápido',
-                      accentColor: TabulandoColors.violet,
-                      selected: navigationShell.currentIndex == 1,
-                      onTap: () => _onSelectTab(1),
-                    ),
-                    const SizedBox(height: 10),
-                    _SidebarNavItem(
-                      icon: Icons.emoji_events_rounded,
-                      label: 'Medalhas',
-                      accentColor: TabulandoColors.tangerine,
-                      selected: navigationShell.currentIndex == 2,
-                      onTap: () => _onSelectTab(2),
-                    ),
-                    const Spacer(),
-                    ListenableBuilder(
-                      listenable: progressRepository,
-                      builder: (BuildContext context, _) {
-                        final StudentProgress p = progressRepository.progress;
-                        return Container(
+                        const SizedBox(height: 24),
+                        _SidebarNavItem(
+                          icon: Icons.map_rounded,
+                          label: 'Trilha',
+                          accentColor: TabulandoColors.meadowGreen,
+                          selected: navigationShell.currentIndex == 0,
+                          onTap: () => _onSelectTab(0),
+                        ),
+                        const SizedBox(height: 8),
+                        _SidebarNavItem(
+                          icon: Icons.bolt_rounded,
+                          label: 'Modo Corrida',
+                          accentColor: TabulandoColors.violet,
+                          selected: navigationShell.currentIndex == 1,
+                          onTap: () => _onSelectTab(1),
+                        ),
+                        const SizedBox(height: 8),
+                        _SidebarNavItem(
+                          icon: Icons.group_rounded,
+                          label: 'Amigos',
+                          trailingTag: 'Em breve',
+                          accentColor: TabulandoColors.indigo,
+                          selected: navigationShell.currentIndex == 2,
+                          onTap: () => _onSelectTab(2),
+                        ),
+                        const SizedBox(height: 8),
+                        _SidebarNavItem(
+                          icon: Icons.face_retouching_natural_rounded,
+                          label: 'Perfil',
+                          accentColor: TabulandoColors.tangerine,
+                          selected: navigationShell.currentIndex == 3,
+                          onTap: () => _onSelectTab(3),
+                        ),
+                        const SizedBox(height: 8),
+                        _SidebarNavItem(
+                          icon: Icons.settings_rounded,
+                          label: 'Configurações',
+                          accentColor: TabulandoColors.skyBlue,
+                          selected: navigationShell.currentIndex == 4,
+                          onTap: () => _onSelectTab(4),
+                        ),
+                        const Spacer(),
+                        Container(
                           padding: const EdgeInsets.all(14),
                           decoration: BoxDecoration(
                             color: TabulandoColors.softYellow,
@@ -174,10 +195,10 @@ class AdaptiveAppShell extends StatelessWidget {
                               ),
                             ],
                           ),
-                        );
-                      },
-                    ),
-                  ],
+                        ),
+                      ],
+                    );
+                  },
                 ),
               ),
             ),
@@ -201,7 +222,7 @@ class AdaptiveAppShell extends StatelessWidget {
         child: SafeArea(
           top: false,
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
             child: Row(
               children: <Widget>[
                 Expanded(
@@ -213,24 +234,40 @@ class AdaptiveAppShell extends StatelessWidget {
                     onTap: () => _onSelectTab(0),
                   ),
                 ),
-                const SizedBox(width: 8),
                 Expanded(
                   child: _BottomNavItem(
                     icon: Icons.bolt_rounded,
-                    label: 'Desafio',
+                    label: 'Corrida',
                     accentColor: TabulandoColors.violet,
                     selected: navigationShell.currentIndex == 1,
                     onTap: () => _onSelectTab(1),
                   ),
                 ),
-                const SizedBox(width: 8),
                 Expanded(
                   child: _BottomNavItem(
-                    icon: Icons.emoji_events_rounded,
-                    label: 'Medalhas',
-                    accentColor: TabulandoColors.tangerine,
+                    icon: Icons.group_rounded,
+                    label: 'Amigos',
+                    accentColor: TabulandoColors.indigo,
                     selected: navigationShell.currentIndex == 2,
                     onTap: () => _onSelectTab(2),
+                  ),
+                ),
+                Expanded(
+                  child: _BottomNavItem(
+                    icon: Icons.face_retouching_natural_rounded,
+                    label: 'Perfil',
+                    accentColor: TabulandoColors.tangerine,
+                    selected: navigationShell.currentIndex == 3,
+                    onTap: () => _onSelectTab(3),
+                  ),
+                ),
+                Expanded(
+                  child: _BottomNavItem(
+                    icon: Icons.settings_rounded,
+                    label: 'Ajustes',
+                    accentColor: TabulandoColors.skyBlue,
+                    selected: navigationShell.currentIndex == 4,
+                    onTap: () => _onSelectTab(4),
                   ),
                 ),
               ],
@@ -249,6 +286,7 @@ class _SidebarNavItem extends StatelessWidget {
     required this.accentColor,
     required this.selected,
     required this.onTap,
+    this.trailingTag,
   });
 
   final IconData icon;
@@ -256,6 +294,7 @@ class _SidebarNavItem extends StatelessWidget {
   final Color accentColor;
   final bool selected;
   final VoidCallback onTap;
+  final String? trailingTag;
 
   @override
   Widget build(BuildContext context) {
@@ -264,7 +303,7 @@ class _SidebarNavItem extends StatelessWidget {
       borderRadius: BorderRadius.circular(16),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 160),
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
         decoration: BoxDecoration(
           color: selected
               ? accentColor.withValues(alpha: 0.14)
@@ -281,22 +320,38 @@ class _SidebarNavItem extends StatelessWidget {
           children: <Widget>[
             Icon(
               icon,
-              size: 24,
+              size: 22,
               color: selected ? accentColor : TabulandoColors.mutedInk,
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: 10),
             Expanded(
               child: Text(
                 label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  fontSize: 16,
+                  fontSize: 15,
                   fontWeight: FontWeight.w900,
                   color: selected ? accentColor : TabulandoColors.ink,
                 ),
               ),
             ),
+            if (trailingTag != null)
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                decoration: BoxDecoration(
+                  color: TabulandoColors.softViolet,
+                  borderRadius: BorderRadius.circular(999),
+                ),
+                child: Text(
+                  trailingTag!,
+                  style: const TextStyle(
+                    fontSize: 9.5,
+                    fontWeight: FontWeight.w900,
+                    color: TabulandoColors.violet,
+                  ),
+                ),
+              ),
           ],
         ),
       ),
@@ -323,15 +378,15 @@ class _BottomNavItem extends StatelessWidget {
   Widget build(BuildContext context) {
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: BorderRadius.circular(14),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 150),
-        padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 6),
+        padding: const EdgeInsets.symmetric(vertical: 7, horizontal: 2),
         decoration: BoxDecoration(
           color: selected
               ? accentColor.withValues(alpha: 0.14)
               : Colors.transparent,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(14),
           border: Border.all(
             color: selected
                 ? accentColor.withValues(alpha: 0.5)
@@ -344,15 +399,16 @@ class _BottomNavItem extends StatelessWidget {
           children: <Widget>[
             Icon(
               icon,
-              size: 24,
+              size: 22,
               color: selected ? accentColor : TabulandoColors.mutedInk,
             ),
             const SizedBox(height: 2),
             Text(
               label,
+              maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                fontSize: 12.5,
+                fontSize: 11,
                 fontWeight: FontWeight.w900,
                 color: selected ? accentColor : TabulandoColors.mutedInk,
               ),
