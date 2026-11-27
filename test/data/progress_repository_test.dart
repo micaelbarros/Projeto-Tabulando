@@ -131,6 +131,11 @@ void main() {
           defaultSpeed: QuizSpeed.turbo,
           questionsPerRound: 15,
           showKeyboardHints: false,
+          themePreference: AppThemePreference.dark,
+          textScale: AppTextScale.extraLarge,
+          highContrast: true,
+          reduceMotion: true,
+          calmModeNoTimer: true,
         ),
       );
 
@@ -146,6 +151,11 @@ void main() {
       expect(reloaded.progress.settings.defaultSpeed, QuizSpeed.turbo);
       expect(reloaded.progress.settings.questionsPerRound, 15);
       expect(reloaded.progress.settings.showKeyboardHints, isFalse);
+      expect(reloaded.progress.settings.themePreference, AppThemePreference.dark);
+      expect(reloaded.progress.settings.textScale, AppTextScale.extraLarge);
+      expect(reloaded.progress.settings.highContrast, isTrue);
+      expect(reloaded.progress.settings.reduceMotion, isTrue);
+      expect(reloaded.progress.settings.calmModeNoTimer, isTrue);
     });
   });
 }

@@ -4,6 +4,7 @@ import 'package:tabulando/app.dart';
 import 'package:tabulando/data/repositories/progress_repository.dart';
 import 'package:tabulando/data/services/local_storage_service.dart';
 import 'package:tabulando/data/services/sound_service.dart';
+import 'package:tabulando/domain/models/app_settings.dart';
 import 'package:tabulando/domain/models/duck_customization.dart';
 import 'package:tabulando/domain/models/quiz_config.dart';
 import 'package:tabulando/ui/features/quiz/view_models/quiz_view_model.dart';
@@ -119,11 +120,40 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Configurações'), findsOneWidget);
 
+      // Enable Dark Mode and Accessibility options.
+      await tester.tap(find.byKey(const ValueKey<String>('theme_dark')));
+      await tester.pumpAndSettle();
+      expect(repo.progress.settings.themePreference, AppThemePreference.dark);
+
+      await tester.tap(find.byKey(const ValueKey<String>('text_scale_large')));
+      await tester.pumpAndSettle();
+      expect(repo.progress.settings.textScale, AppTextScale.large);
+
+      await tester.drag(find.byType(ListView), const Offset(0, -320));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey<String>('switch_high_contrast')));
+      await tester.pumpAndSettle();
+      expect(repo.progress.settings.highContrast, isTrue);
+
+      await tester.drag(find.byType(ListView), const Offset(0, -220));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey<String>('switch_reduce_motion')));
+      await tester.pumpAndSettle();
+      expect(repo.progress.settings.reduceMotion, isTrue);
+
+      await tester.drag(find.byType(ListView), const Offset(0, -220));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey<String>('switch_calm_mode')));
+      await tester.pumpAndSettle();
+      expect(repo.progress.settings.calmModeNoTimer, isTrue);
+
+      await tester.drag(find.byType(ListView), const Offset(0, -340));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Efeitos sonoros'));
       await tester.pumpAndSettle();
       expect(repo.progress.settings.soundEnabled, isFalse);
 
-      await tester.drag(find.byType(ListView), const Offset(0, -320));
+      await tester.drag(find.byType(ListView), const Offset(0, -480));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey<String>('round_count_5')));
       await tester.pumpAndSettle();
