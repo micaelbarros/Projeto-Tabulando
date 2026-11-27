@@ -8,31 +8,32 @@ class GlossyProgressBar extends StatelessWidget {
     super.key,
     required this.value,
     this.color = TabulandoColors.meadowGreen,
-    this.trackColor = TabulandoColors.cardOutline,
+    this.trackColor,
     this.height = 16,
     this.animationDuration = const Duration(milliseconds: 220),
   });
 
   final double value;
   final Color color;
-  final Color trackColor;
+  final Color? trackColor;
   final double height;
   final Duration animationDuration;
 
   @override
   Widget build(BuildContext context) {
+    final TabulandoPalette p = TabulandoPalette.of(context);
     final double clamped = value.clamp(0.0, 1.0);
     return ClipRRect(
       borderRadius: BorderRadius.circular(999),
       child: Container(
         height: height,
-        color: trackColor,
+        color: trackColor ?? p.cardOutline,
         alignment: Alignment.centerLeft,
         child: LayoutBuilder(
           builder: (BuildContext context, BoxConstraints constraints) {
             final double fillWidth = constraints.maxWidth * clamped;
             return AnimatedContainer(
-              duration: animationDuration,
+              duration: p.anim(animationDuration),
               curve: Curves.easeOutCubic,
               width: fillWidth,
               height: height,
@@ -80,21 +81,23 @@ class StarRating extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: List<Widget>.generate(maxStars, (int index) {
-        final bool earned = index < stars;
-        return Padding(
-          padding: EdgeInsets.only(right: index < maxStars - 1 ? 3 : 0),
-          child: Icon(
-            earned ? Icons.star_rounded : Icons.star_outline_rounded,
-            size: size,
-            color: earned
-                ? TabulandoColors.duckYellowRim
-                : TabulandoColors.cardRim,
-          ),
-        );
-      }),
+    final TabulandoPalette p = TabulandoPalette.of(context);
+    return Semantics(
+      label: '$stars de $maxStars estrelas',
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: List<Widget>.generate(maxStars, (int index) {
+          final bool earned = index < stars;
+          return Padding(
+            padding: EdgeInsets.only(right: index < maxStars - 1 ? 3 : 0),
+            child: Icon(
+              earned ? Icons.star_rounded : Icons.star_outline_rounded,
+              size: size,
+              color: earned ? TabulandoColors.duckYellowRim : p.cardOutline,
+            ),
+          );
+        }),
+      ),
     );
   }
 }
@@ -118,12 +121,13 @@ class StatChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final TabulandoPalette p = TabulandoPalette.of(context);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
       decoration: BoxDecoration(
         color: backgroundColor,
         borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: borderColor, width: 2),
+        border: Border.all(color: borderColor, width: p.borderWidth),
         boxShadow: <BoxShadow>[
           BoxShadow(
             color: borderColor,
@@ -139,10 +143,10 @@ class StatChip extends StatelessWidget {
           const SizedBox(width: 5),
           Text(
             label,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 13.5,
               fontWeight: FontWeight.w900,
-              color: TabulandoColors.ink,
+              color: p.ink,
               fontFeatures: TabulandoTheme.tabularFigures,
             ),
           ),

@@ -34,13 +34,16 @@ class DuckMascot extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Color effectiveRing = ringColor ?? Color(customization.backdrop.colorValue);
+    final TabulandoPalette p = TabulandoPalette.of(context);
+    final Color effectiveRing =
+        ringColor ?? Color(customization.backdrop.colorValue);
     final Color backdropTint = Color(customization.backdrop.tintValue);
 
     return AnimatedSwitcher(
-      duration: const Duration(milliseconds: 240),
+      duration: p.anim(const Duration(milliseconds: 240)),
       switchInCurve: Curves.easeOutBack,
       transitionBuilder: (Widget child, Animation<double> animation) {
+        if (p.reduceMotion) return child;
         return ScaleTransition(
           scale: Tween<double>(begin: 0.88, end: 1.0).animate(animation),
           child: FadeTransition(opacity: animation, child: child),
@@ -553,8 +556,8 @@ class DuckSpeechCard extends StatelessWidget {
     this.mood = DuckMood.happy,
     this.mascotSize = 84,
     this.customization = const DuckCustomization(),
-    this.backgroundColor = TabulandoColors.softYellow,
-    this.borderColor = const Color(0xFFFFE082),
+    this.backgroundColor,
+    this.borderColor,
     this.trailing,
   });
 
@@ -563,21 +566,25 @@ class DuckSpeechCard extends StatelessWidget {
   final DuckMood mood;
   final double mascotSize;
   final DuckCustomization customization;
-  final Color backgroundColor;
-  final Color borderColor;
+  final Color? backgroundColor;
+  final Color? borderColor;
   final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
+    final TabulandoPalette p = TabulandoPalette.of(context);
+    final Color bg = backgroundColor ?? p.softYellow;
+    final Color border = borderColor ?? p.yellowBorder;
+
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: backgroundColor,
+        color: bg,
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: borderColor, width: 2),
+        border: Border.all(color: border, width: p.borderWidth),
         boxShadow: <BoxShadow>[
           BoxShadow(
-            color: borderColor,
+            color: border,
             offset: const Offset(0, 4),
             blurRadius: 0,
           ),
@@ -595,11 +602,11 @@ class DuckSpeechCard extends StatelessWidget {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: p.surface,
                 borderRadius: BorderRadius.circular(18),
                 border: Border.all(
-                  color: TabulandoColors.cardOutline,
-                  width: 2,
+                  color: p.cardOutline,
+                  width: p.borderWidth,
                 ),
               ),
               child: Column(
@@ -608,10 +615,10 @@ class DuckSpeechCard extends StatelessWidget {
                 children: <Widget>[
                   Text(
                     message,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w900,
-                      color: TabulandoColors.ink,
+                      color: p.ink,
                       height: 1.25,
                     ),
                   ),
@@ -619,10 +626,10 @@ class DuckSpeechCard extends StatelessWidget {
                     const SizedBox(height: 4),
                     Text(
                       subtitle!,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 13.5,
                         fontWeight: FontWeight.w700,
-                        color: TabulandoColors.mutedInk,
+                        color: p.mutedInk,
                       ),
                     ),
                   ],

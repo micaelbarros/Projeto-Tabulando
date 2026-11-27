@@ -3,19 +3,19 @@ import 'package:flutter/services.dart';
 
 import '../theme/app_theme.dart';
 
-/// Duolingo-style tactile flat-3D pushable container with solid bottom extrusion
-/// and springy press depression.
+/// Duolingo-style tactile flat-3D pushable container with solid bottom extrusion,
+/// springy press depression, Dark Mode & High-Contrast awareness, and Reduced Motion support.
 class TactileSurface extends StatefulWidget {
   const TactileSurface({
     super.key,
     required this.child,
     this.onTap,
-    this.backgroundColor = TabulandoColors.surface,
-    this.borderColor = TabulandoColors.cardOutline,
-    this.rimColor = TabulandoColors.cardRim,
+    this.backgroundColor,
+    this.borderColor,
+    this.rimColor,
     this.borderRadius = 20,
     this.rimHeight = 4,
-    this.borderWidth = 2,
+    this.borderWidth,
     this.padding = const EdgeInsets.all(16),
     this.semanticLabel,
     this.enabled = true,
@@ -23,12 +23,12 @@ class TactileSurface extends StatefulWidget {
 
   final Widget child;
   final VoidCallback? onTap;
-  final Color backgroundColor;
-  final Color borderColor;
-  final Color rimColor;
+  final Color? backgroundColor;
+  final Color? borderColor;
+  final Color? rimColor;
   final double borderRadius;
   final double rimHeight;
-  final double borderWidth;
+  final double? borderWidth;
   final EdgeInsetsGeometry padding;
   final String? semanticLabel;
   final bool enabled;
@@ -50,7 +50,14 @@ class _TactileSurfaceState extends State<TactileSurface> {
 
   @override
   Widget build(BuildContext context) {
-    final double offsetY = _pressed && _interactive ? widget.rimHeight : 0;
+    final TabulandoPalette p = TabulandoPalette.of(context);
+    final Color bg = widget.backgroundColor ?? p.surface;
+    final Color border = widget.borderColor ?? p.cardOutline;
+    final Color rim = widget.rimColor ?? p.cardRim;
+    final double effectiveBorderWidth = widget.borderWidth ?? p.borderWidth;
+
+    final double offsetY =
+        _pressed && _interactive && !p.reduceMotion ? widget.rimHeight : 0;
     final double activeRim = _pressed && _interactive ? 0 : widget.rimHeight;
 
     final Widget body = MouseRegion(
@@ -76,25 +83,25 @@ class _TactileSurfaceState extends State<TactileSurface> {
         child: Padding(
           padding: EdgeInsets.only(bottom: widget.rimHeight),
           child: AnimatedContainer(
-            duration: const Duration(milliseconds: 85),
+            duration: p.anim(const Duration(milliseconds: 85)),
             curve: Curves.easeOutCubic,
             transform: Matrix4.translationValues(0, offsetY, 0),
             decoration: BoxDecoration(
               color: _hovered && _interactive
                   ? Color.alphaBlend(
-                      Colors.white.withValues(alpha: 0.08),
-                      widget.backgroundColor,
+                      Colors.white.withValues(alpha: p.isDark ? 0.06 : 0.08),
+                      bg,
                     )
-                  : widget.backgroundColor,
+                  : bg,
               borderRadius: BorderRadius.circular(widget.borderRadius),
               border: Border.all(
-                color: widget.borderColor,
-                width: widget.borderWidth,
+                color: border,
+                width: effectiveBorderWidth,
               ),
               boxShadow: activeRim > 0
                   ? <BoxShadow>[
                       BoxShadow(
-                        color: widget.rimColor,
+                        color: rim,
                         offset: Offset(0, activeRim),
                         blurRadius: 0,
                         spreadRadius: 0,
@@ -137,7 +144,7 @@ class TactileButton extends StatelessWidget {
     this.borderColor,
     this.expanded = false,
     this.minHeight = 54,
-  });
+  }) : _isSecondary = false;
 
   const TactileButton.secondary({
     super.key,
@@ -146,10 +153,11 @@ class TactileButton extends StatelessWidget {
     this.icon,
     this.expanded = false,
     this.minHeight = 54,
-  })  : backgroundColor = TabulandoColors.surface,
-        rimColor = TabulandoColors.cardRim,
-        foregroundColor = TabulandoColors.ink,
-        borderColor = TabulandoColors.cardOutline;
+  })  : backgroundColor = null,
+        rimColor = null,
+        foregroundColor = null,
+        borderColor = null,
+        _isSecondary = true;
 
   const TactileButton.sky({
     super.key,
@@ -161,28 +169,38 @@ class TactileButton extends StatelessWidget {
   })  : backgroundColor = TabulandoColors.skyBlue,
         rimColor = TabulandoColors.skyBlueRim,
         foregroundColor = Colors.white,
-        borderColor = TabulandoColors.skyBlueRim;
+        borderColor = TabulandoColors.skyBlueRim,
+        _isSecondary = false;
 
   final String label;
   final VoidCallback? onPressed;
   final IconData? icon;
-  final Color backgroundColor;
-  final Color rimColor;
-  final Color foregroundColor;
+  final Color? backgroundColor;
+  final Color? rimColor;
+  final Color? foregroundColor;
   final Color? borderColor;
   final bool expanded;
   final double minHeight;
+  final bool _isSecondary;
 
   @override
   Widget build(BuildContext context) {
+    final TabulandoPalette p = TabulandoPalette.of(context);
     final bool enabled = onPressed != null;
-    final Color effectiveBg =
-        enabled ? backgroundColor : TabulandoColors.cardOutline;
-    final Color effectiveRim = enabled ? rimColor : TabulandoColors.cardRim;
-    final Color effectiveBorder =
-        enabled ? (borderColor ?? rimColor) : TabulandoColors.cardRim;
-    final Color effectiveFg =
-        enabled ? foregroundColor : TabulandoColors.mutedInk;
+
+    final Color baseBg = _isSecondary
+        ? p.surface
+        : (backgroundColor ?? TabulandoColors.meadowGreen);
+    final Color baseRim =
+        _isSecondary ? p.cardRim : (rimColor ?? TabulandoColors.meadowGreenRim);
+    final Color baseBorder =
+        _isSecondary ? p.cardOutline : (borderColor ?? baseRim);
+    final Color baseFg = _isSecondary ? p.ink : (foregroundColor ?? Colors.white);
+
+    final Color effectiveBg = enabled ? baseBg : p.cardOutline;
+    final Color effectiveRim = enabled ? baseRim : p.cardRim;
+    final Color effectiveBorder = enabled ? baseBorder : p.cardRim;
+    final Color effectiveFg = enabled ? baseFg : p.mutedInk;
 
     final Widget content = ConstrainedBox(
       constraints: BoxConstraints(minHeight: minHeight - 4),

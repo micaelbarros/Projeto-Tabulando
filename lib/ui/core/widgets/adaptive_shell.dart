@@ -42,17 +42,18 @@ class AdaptiveAppShell extends StatelessWidget {
   }
 
   Widget _buildDesktopShell(BuildContext context) {
+    final TabulandoPalette pal = TabulandoPalette.of(context);
     return Scaffold(
       body: Row(
         children: <Widget>[
           Container(
             width: 256,
-            decoration: const BoxDecoration(
-              color: TabulandoColors.surface,
+            decoration: BoxDecoration(
+              color: pal.surface,
               border: Border(
                 right: BorderSide(
-                  color: TabulandoColors.cardOutline,
-                  width: 2,
+                  color: pal.cardOutline,
+                  width: pal.borderWidth,
                 ),
               ),
             ),
@@ -73,11 +74,11 @@ class AdaptiveAppShell extends StatelessWidget {
                               customization: p.duckStyle,
                             ),
                             const SizedBox(width: 12),
-                            const Expanded(
+                            Expanded(
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: <Widget>[
-                                  Text(
+                                  const Text(
                                     'Tabulando',
                                     style: TextStyle(
                                       fontSize: 22,
@@ -91,7 +92,7 @@ class AdaptiveAppShell extends StatelessWidget {
                                     style: TextStyle(
                                       fontSize: 12,
                                       fontWeight: FontWeight.w800,
-                                      color: TabulandoColors.mutedInk,
+                                      color: pal.mutedInk,
                                     ),
                                   ),
                                 ],
@@ -144,11 +145,11 @@ class AdaptiveAppShell extends StatelessWidget {
                         Container(
                           padding: const EdgeInsets.all(14),
                           decoration: BoxDecoration(
-                            color: TabulandoColors.softYellow,
+                            color: pal.softYellow,
                             borderRadius: BorderRadius.circular(18),
                             border: Border.all(
-                              color: const Color(0xFFFFE082),
-                              width: 2,
+                              color: pal.yellowBorder,
+                              width: pal.borderWidth,
                             ),
                           ),
                           child: Column(
@@ -160,18 +161,18 @@ class AdaptiveAppShell extends StatelessWidget {
                                 children: <Widget>[
                                   Text(
                                     'Nível ${p.level}',
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontSize: 15,
                                       fontWeight: FontWeight.w900,
-                                      color: TabulandoColors.ink,
+                                      color: pal.ink,
                                     ),
                                   ),
                                   Text(
                                     '${p.totalXp} XP',
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontSize: 13,
                                       fontWeight: FontWeight.w900,
-                                      color: TabulandoColors.tangerineRim,
+                                      color: pal.orangeText,
                                       fontFeatures:
                                           TabulandoTheme.tabularFigures,
                                     ),
@@ -181,10 +182,10 @@ class AdaptiveAppShell extends StatelessWidget {
                               const SizedBox(height: 4),
                               Text(
                                 p.rankTitle,
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 12.5,
                                   fontWeight: FontWeight.w700,
-                                  color: TabulandoColors.mutedInk,
+                                  color: pal.mutedInk,
                                 ),
                               ),
                               const SizedBox(height: 10),
@@ -210,13 +211,14 @@ class AdaptiveAppShell extends StatelessWidget {
   }
 
   Widget _buildMobileShell(BuildContext context) {
+    final TabulandoPalette pal = TabulandoPalette.of(context);
     return Scaffold(
       body: navigationShell,
       bottomNavigationBar: Container(
-        decoration: const BoxDecoration(
-          color: TabulandoColors.surface,
+        decoration: BoxDecoration(
+          color: pal.surface,
           border: Border(
-            top: BorderSide(color: TabulandoColors.cardOutline, width: 2),
+            top: BorderSide(color: pal.cardOutline, width: pal.borderWidth),
           ),
         ),
         child: SafeArea(
@@ -298,61 +300,68 @@ class _SidebarNavItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(16),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 160),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-        decoration: BoxDecoration(
-          color: selected
-              ? accentColor.withValues(alpha: 0.14)
-              : Colors.transparent,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(
+    final TabulandoPalette pal = TabulandoPalette.of(context);
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: label,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(16),
+        child: AnimatedContainer(
+          duration: pal.anim(const Duration(milliseconds: 160)),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+          decoration: BoxDecoration(
             color: selected
-                ? accentColor.withValues(alpha: 0.55)
+                ? accentColor.withValues(alpha: pal.isDark ? 0.22 : 0.14)
                 : Colors.transparent,
-            width: 2,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(
+              color: selected
+                  ? accentColor.withValues(alpha: 0.7)
+                  : Colors.transparent,
+              width: pal.borderWidth,
+            ),
           ),
-        ),
-        child: Row(
-          children: <Widget>[
-            Icon(
-              icon,
-              size: 22,
-              color: selected ? accentColor : TabulandoColors.mutedInk,
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Text(
-                label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w900,
-                  color: selected ? accentColor : TabulandoColors.ink,
-                ),
+          child: Row(
+            children: <Widget>[
+              Icon(
+                icon,
+                size: 22,
+                color: selected ? accentColor : pal.mutedInk,
               ),
-            ),
-            if (trailingTag != null)
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                decoration: BoxDecoration(
-                  color: TabulandoColors.softViolet,
-                  borderRadius: BorderRadius.circular(999),
-                ),
+              const SizedBox(width: 10),
+              Expanded(
                 child: Text(
-                  trailingTag!,
-                  style: const TextStyle(
-                    fontSize: 9.5,
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 15,
                     fontWeight: FontWeight.w900,
-                    color: TabulandoColors.violet,
+                    color: selected ? accentColor : pal.ink,
                   ),
                 ),
               ),
-          ],
+              if (trailingTag != null)
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                  decoration: BoxDecoration(
+                    color: pal.softViolet,
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  child: Text(
+                    trailingTag!,
+                    style: TextStyle(
+                      fontSize: 9.5,
+                      fontWeight: FontWeight.w900,
+                      color: pal.violetText,
+                    ),
+                  ),
+                ),
+            ],
+          ),
         ),
       ),
     );
@@ -376,44 +385,50 @@ class _BottomNavItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(14),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 150),
-        padding: const EdgeInsets.symmetric(vertical: 7, horizontal: 2),
-        decoration: BoxDecoration(
-          color: selected
-              ? accentColor.withValues(alpha: 0.14)
-              : Colors.transparent,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(
+    final TabulandoPalette pal = TabulandoPalette.of(context);
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: label,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(14),
+        child: AnimatedContainer(
+          duration: pal.anim(const Duration(milliseconds: 150)),
+          padding: const EdgeInsets.symmetric(vertical: 7, horizontal: 2),
+          decoration: BoxDecoration(
             color: selected
-                ? accentColor.withValues(alpha: 0.5)
+                ? accentColor.withValues(alpha: pal.isDark ? 0.22 : 0.14)
                 : Colors.transparent,
-            width: 2,
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(
+              color: selected
+                  ? accentColor.withValues(alpha: 0.65)
+                  : Colors.transparent,
+              width: pal.borderWidth,
+            ),
           ),
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            Icon(
-              icon,
-              size: 22,
-              color: selected ? accentColor : TabulandoColors.mutedInk,
-            ),
-            const SizedBox(height: 2),
-            Text(
-              label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontSize: 11,
-                fontWeight: FontWeight.w900,
-                color: selected ? accentColor : TabulandoColors.mutedInk,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              Icon(
+                icon,
+                size: 22,
+                color: selected ? accentColor : pal.mutedInk,
               ),
-            ),
-          ],
+              const SizedBox(height: 2),
+              Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w900,
+                  color: selected ? accentColor : pal.mutedInk,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
