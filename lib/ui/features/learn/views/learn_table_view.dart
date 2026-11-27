@@ -252,7 +252,7 @@ class _LearnTableViewState extends State<LearnTableView> {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: <Widget>[
                         const Text(
-                          'Pronto para o Modo Teste?',
+                          'Pronto para o Modo Corrida?',
                           style: TextStyle(
                             fontSize: 19,
                             fontWeight: FontWeight.w900,
@@ -261,7 +261,7 @@ class _LearnTableViewState extends State<LearnTableView> {
                         ),
                         const SizedBox(height: 4),
                         const Text(
-                          '10 perguntas aleatórias • 4 alternativas • Cronômetro • Pontos e Estrelas',
+                          'Acertou → som alegre, reinicia o tempo e avança! Rápido e em sequência vale muito mais pontos.',
                           style: TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.w700,
@@ -324,7 +324,7 @@ class _LearnTableViewState extends State<LearnTableView> {
                         ),
                         const SizedBox(height: 16),
                         TactileButton(
-                          label: 'Iniciar Desafio da Tabuada do $n',
+                          label: 'Iniciar Modo Corrida (Tabuada do $n)',
                           icon: Icons.bolt_rounded,
                           expanded: true,
                           onPressed: () => context.push(

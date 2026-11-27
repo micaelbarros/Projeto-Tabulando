@@ -24,7 +24,7 @@ class MathQuestion {
   final String topicTag;
 }
 
-/// Record of a student's response to a single [MathQuestion].
+/// Record of a student's outcome on a single [MathQuestion] in Race Mode.
 class AnsweredQuestion {
   const AnsweredQuestion({
     required this.question,
@@ -33,6 +33,9 @@ class AnsweredQuestion {
     required this.timedOut,
     required this.remainingSeconds,
     required this.pointsEarned,
+    this.wrongAttempts = 0,
+    this.speedBonus = 0,
+    this.comboBonus = 0,
   });
 
   final MathQuestion question;
@@ -41,4 +44,9 @@ class AnsweredQuestion {
   final bool timedOut;
   final int remainingSeconds;
   final int pointsEarned;
+  final int wrongAttempts;
+  final int speedBonus;
+  final int comboBonus;
+
+  bool get solvedOnFirstTry => isCorrect && wrongAttempts == 0;
 }

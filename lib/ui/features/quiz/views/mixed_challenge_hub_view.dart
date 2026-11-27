@@ -45,7 +45,7 @@ class _MixedChallengeHubViewState extends State<MixedChallengeHubView> {
                 padding: const EdgeInsets.fromLTRB(16, 18, 16, 28),
                 children: <Widget>[
                   const Text(
-                    'Modo Desafio Rápido',
+                    'Modo Corrida ⚡',
                     style: TextStyle(
                       fontSize: 26,
                       fontWeight: FontWeight.w900,
@@ -54,7 +54,7 @@ class _MixedChallengeHubViewState extends State<MixedChallengeHubView> {
                   ),
                   const SizedBox(height: 4),
                   const Text(
-                    'Monte seu treino com cronômetro, 4 alternativas e pontuação turbinada!',
+                    'Responda rápido em sequência para multiplicar seus pontos! Se errar, a opção fica vermelha e você continua tentando.',
                     style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w700,

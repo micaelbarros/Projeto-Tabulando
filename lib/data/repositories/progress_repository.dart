@@ -60,8 +60,15 @@ class ProgressRepository extends ChangeNotifier {
     final DateTime now = _now();
     final int correctCount =
         answers.where((AnsweredQuestion a) => a.isCorrect).length;
-    final int starsEarned =
-        QuizResult.calculateStars(correctCount, answers.length);
+    final int totalWrongAttempts = answers.fold<int>(
+      0,
+      (int sum, AnsweredQuestion a) => sum + a.wrongAttempts,
+    );
+    final int starsEarned = QuizResult.calculateStars(
+      correctCount,
+      answers.length,
+      totalWrongAttempts: totalWrongAttempts,
+    );
     final int xpEarned = MultiplicationGenerator.calculateXp(
       totalScore: totalScore,
       correctCount: correctCount,
@@ -124,7 +131,10 @@ class ProgressRepository extends ChangeNotifier {
 
     unlockIf(Achievement.firstQuack, candidate.totalQuizzesCompleted >= 1);
     unlockIf(Achievement.comboMaster, maxCombo >= 5);
-    unlockIf(Achievement.perfectTable, answers.isNotEmpty && accuracy >= 1.0);
+    unlockIf(
+      Achievement.perfectTable,
+      answers.isNotEmpty && accuracy >= 1.0 && totalWrongAttempts == 0,
+    );
     unlockIf(
       Achievement.speedDuck,
       config.speed == QuizSpeed.turbo && accuracy >= 0.7,

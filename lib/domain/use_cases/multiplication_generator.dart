@@ -3,6 +3,28 @@ import 'dart:math';
 import '../models/math_question.dart';
 import '../models/quiz_config.dart';
 
+/// Breakdown of points earned on a single correct answer in Race Mode.
+class ScoreBreakdown {
+  const ScoreBreakdown({
+    required this.basePoints,
+    required this.speedBonus,
+    required this.comboBonus,
+    required this.totalPoints,
+  });
+
+  static const ScoreBreakdown zero = ScoreBreakdown(
+    basePoints: 0,
+    speedBonus: 0,
+    comboBonus: 0,
+    totalPoints: 0,
+  );
+
+  final int basePoints;
+  final int speedBonus;
+  final int comboBonus;
+  final int totalPoints;
+}
+
 /// Generates randomized multiplication questions with pedagogically sound
 /// distractors (plausible nearby answers rather than random absurd numbers).
 class MultiplicationGenerator {
@@ -50,7 +72,6 @@ class MultiplicationGenerator {
     final List<(int, int)> pool = <(int, int)>[];
     for (int a = 1; a <= 10; a++) {
       for (int b = 1; b <= 10; b++) {
-        // Keep 1x1 rarer by skipping trivial 1x1 in mixed mode when pool is big.
         if (a == 1 && b == 1) continue;
         pool.add((a, b));
       }
@@ -62,7 +83,6 @@ class MultiplicationGenerator {
   List<int> _buildOptions(int a, int b, int correct) {
     final Set<int> candidates = <int>{};
 
-    // Pedagogically plausible distractors: adjacent multiples and common slips.
     final List<int> rawCandidates = <int>[
       if (b > 1) a * (b - 1),
       a * (b + 1),
@@ -102,28 +122,65 @@ class MultiplicationGenerator {
     return options;
   }
 
-  /// Calculates gamified points earned for an answer.
+  /// Calculates detailed gamified points (base + speed bonus + combo streak).
+  static ScoreBreakdown calculateScoreBreakdown({
+    required bool isCorrect,
+    required int remainingMillis,
+    required int totalMillis,
+    required int nextCombo,
+    required QuizConfig config,
+    int wrongAttemptsOnQuestion = 0,
+  }) {
+    if (!isCorrect) return ScoreBreakdown.zero;
+
+    const int basePoints = 100;
+    final double timeRatio = totalMillis <= 0
+        ? 0.0
+        : (remainingMillis / totalMillis).clamp(0.0, 1.0);
+
+    // Faster answers earn up to +100 raw speed bonus!
+    final int rawSpeedBonus = (timeRatio * 100).round();
+
+    // Consecutive first-try streaks earn growing combo bonuses (+25 per streak step, up to +150).
+    final int rawComboBonus =
+        wrongAttemptsOnQuestion == 0 ? min(max(nextCombo - 1, 0), 6) * 25 : 0;
+
+    // Gentle penalty if the student needed extra attempts before hitting right.
+    final double attemptFactor =
+        wrongAttemptsOnQuestion == 0 ? 1.0 : max(0.4, 1.0 - wrongAttemptsOnQuestion * 0.25);
+
+    final double mixedFactor = config.isMixed ? 1.5 : 1.0;
+    final double multiplier = config.speed.xpMultiplier * mixedFactor * attemptFactor;
+
+    final int scaledBase = (basePoints * multiplier).round();
+    final int scaledSpeed = (rawSpeedBonus * multiplier).round();
+    final int scaledCombo = (rawComboBonus * multiplier).round();
+
+    return ScoreBreakdown(
+      basePoints: scaledBase,
+      speedBonus: scaledSpeed,
+      comboBonus: scaledCombo,
+      totalPoints: scaledBase + scaledSpeed + scaledCombo,
+    );
+  }
+
+  /// Backward-compatible helper returning total points for a question.
   static int calculatePoints({
     required bool isCorrect,
     required int remainingSeconds,
     required int totalSeconds,
     required int nextCombo,
     required QuizConfig config,
+    int wrongAttemptsOnQuestion = 0,
   }) {
-    if (!isCorrect) return 0;
-
-    const int basePoints = 100;
-    final double timeRatio = totalSeconds <= 0
-        ? 0
-        : (remainingSeconds / totalSeconds).clamp(0.0, 1.0);
-    final int speedBonus = (timeRatio * 50).round();
-    final int comboBonus = min(nextCombo - 1, 5) * 15;
-    final double mixedFactor = config.isMixed ? 1.5 : 1.0;
-
-    return ((basePoints + speedBonus + comboBonus) *
-            config.speed.xpMultiplier *
-            mixedFactor)
-        .round();
+    return calculateScoreBreakdown(
+      isCorrect: isCorrect,
+      remainingMillis: remainingSeconds * 1000,
+      totalMillis: totalSeconds * 1000,
+      nextCombo: nextCombo,
+      config: config,
+      wrongAttemptsOnQuestion: wrongAttemptsOnQuestion,
+    ).totalPoints;
   }
 
   /// Converts round performance into XP granted to the student.
