@@ -3,11 +3,11 @@ import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 
-import '../../../data/repositories/progress_repository.dart';
-import '../../../domain/models/math_question.dart';
-import '../../../domain/models/quiz_config.dart';
-import '../../../domain/models/quiz_result.dart';
-import '../../../domain/use_cases/multiplication_generator.dart';
+import '../../../../data/repositories/progress_repository.dart';
+import '../../../../domain/models/math_question.dart';
+import '../../../../domain/models/quiz_config.dart';
+import '../../../../domain/models/quiz_result.dart';
+import '../../../../domain/use_cases/multiplication_generator.dart';
 
 /// Manages the interactive timed multiplication quiz state, combo counter,
 /// countdown timer, and offline score persistence.
@@ -16,13 +16,14 @@ class QuizViewModel extends ChangeNotifier {
     required this.config,
     required ProgressRepository progressRepository,
     MultiplicationGenerator? generator,
-    bool startTimerImmediately = true,
+    bool enableTimer = true,
   })  : _progressRepository = progressRepository,
-        _generator = generator ?? MultiplicationGenerator() {
+        _generator = generator ?? MultiplicationGenerator(),
+        _enableTimer = enableTimer {
     _questions = _generator.generateRound(config);
     _totalMillis = config.speed.secondsPerQuestion * 1000;
     _remainingMillis = _totalMillis;
-    if (startTimerImmediately) {
+    if (_enableTimer) {
       _startQuestionTimer();
     }
   }
@@ -30,6 +31,7 @@ class QuizViewModel extends ChangeNotifier {
   final QuizConfig config;
   final ProgressRepository _progressRepository;
   final MultiplicationGenerator _generator;
+  final bool _enableTimer;
 
   late List<MathQuestion> _questions;
   late int _totalMillis;
@@ -201,6 +203,7 @@ class QuizViewModel extends ChangeNotifier {
 
   void _startQuestionTimer() {
     _stopTimer();
+    if (!_enableTimer) return;
     _timer = Timer.periodic(const Duration(milliseconds: 100), (Timer t) {
       if (_disposed || _isRevealed || isFinished) {
         t.cancel();

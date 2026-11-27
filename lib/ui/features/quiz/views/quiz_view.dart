@@ -2,15 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../data/repositories/progress_repository.dart';
-import '../../../domain/models/achievement.dart';
-import '../../../domain/models/math_question.dart';
-import '../../../domain/models/quiz_config.dart';
-import '../../../domain/models/quiz_result.dart';
-import '../../core/theme/app_theme.dart';
-import '../../core/widgets/duck_mascot.dart';
-import '../../core/widgets/gamified_widgets.dart';
-import '../../core/widgets/tactile_button.dart';
+import '../../../../data/repositories/progress_repository.dart';
+import '../../../../domain/models/achievement.dart';
+import '../../../../domain/models/math_question.dart';
+import '../../../../domain/models/quiz_config.dart';
+import '../../../../domain/models/quiz_result.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/duck_mascot.dart';
+import '../../../core/widgets/gamified_widgets.dart';
+import '../../../core/widgets/tactile_button.dart';
 import '../view_models/quiz_view_model.dart';
 
 /// Timed gamified quiz screen with 4 multiple-choice options, countdown bar,
@@ -200,53 +200,68 @@ class _QuizViewState extends State<QuizView> {
             // Score + Combo + Timer strip
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Row(
-                children: <Widget>[
-                  StatChip(
-                    icon: Icons.stars_rounded,
-                    label: '${_viewModel.score} pts',
-                    accentColor: TabulandoColors.duckYellowRim,
-                    backgroundColor: TabulandoColors.softYellow,
-                    borderColor: const Color(0xFFFFE082),
-                  ),
-                  const SizedBox(width: 8),
-                  if (_viewModel.combo >= 2)
-                    StatChip(
-                      icon: Icons.local_fire_department_rounded,
-                      label: 'Combo ×${_viewModel.combo}',
-                      accentColor: TabulandoColors.tangerine,
-                      backgroundColor: TabulandoColors.softOrange,
-                      borderColor: const Color(0xFFFFD8A8),
-                    ),
-                  const Spacer(),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 6,
-                    ),
-                    decoration: BoxDecoration(
-                      color: timerColor.withValues(alpha: 0.14),
-                      borderRadius: BorderRadius.circular(999),
-                      border: Border.all(color: timerColor, width: 2),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
+              child: SizedBox(
+                width: double.infinity,
+                child: Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: <Widget>[
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
                       children: <Widget>[
-                        Icon(Icons.timer_rounded, size: 18, color: timerColor),
-                        const SizedBox(width: 5),
-                        Text(
-                          '${_viewModel.remainingSeconds}s',
-                          style: TextStyle(
-                            fontSize: 15,
-                            fontWeight: FontWeight.w900,
-                            color: timerColor,
-                            fontFeatures: TabulandoTheme.tabularFigures,
-                          ),
+                        StatChip(
+                          icon: Icons.stars_rounded,
+                          label: '${_viewModel.score} pts',
+                          accentColor: TabulandoColors.duckYellowRim,
+                          backgroundColor: TabulandoColors.softYellow,
+                          borderColor: const Color(0xFFFFE082),
                         ),
+                        if (_viewModel.combo >= 2)
+                          StatChip(
+                            icon: Icons.local_fire_department_rounded,
+                            label: 'Combo ×${_viewModel.combo}',
+                            accentColor: TabulandoColors.tangerine,
+                            backgroundColor: TabulandoColors.softOrange,
+                            borderColor: const Color(0xFFFFD8A8),
+                          ),
                       ],
                     ),
-                  ),
-                ],
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 6,
+                      ),
+                      decoration: BoxDecoration(
+                        color: timerColor.withValues(alpha: 0.14),
+                        borderRadius: BorderRadius.circular(999),
+                        border: Border.all(color: timerColor, width: 2),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: <Widget>[
+                          Icon(
+                            Icons.timer_rounded,
+                            size: 18,
+                            color: timerColor,
+                          ),
+                          const SizedBox(width: 5),
+                          Text(
+                            '${_viewModel.remainingSeconds}s',
+                            style: TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w900,
+                              color: timerColor,
+                              fontFeatures: TabulandoTheme.tabularFigures,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
             const SizedBox(height: 8),
@@ -352,6 +367,7 @@ class _QuizViewState extends State<QuizView> {
                         final String letter =
                             const <String>['A', 'B', 'C', 'D'][index];
                         return _AnswerOptionTile(
+                          key: ValueKey<String>('option_$optionValue'),
                           letter: letter,
                           shortcutNumber: index + 1,
                           value: optionValue,
@@ -414,6 +430,7 @@ class _QuizViewState extends State<QuizView> {
 
 class _AnswerOptionTile extends StatelessWidget {
   const _AnswerOptionTile({
+    super.key,
     required this.letter,
     required this.shortcutNumber,
     required this.value,

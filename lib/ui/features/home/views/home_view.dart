@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../data/repositories/progress_repository.dart';
-import '../../../domain/models/education_track.dart';
-import '../../../domain/models/student_progress.dart';
-import '../../core/theme/app_theme.dart';
-import '../../core/widgets/duck_mascot.dart';
-import '../../core/widgets/gamified_widgets.dart';
-import '../../core/widgets/tactile_button.dart';
+import '../../../../data/repositories/progress_repository.dart';
+import '../../../../domain/models/education_track.dart';
+import '../../../../domain/models/student_progress.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/duck_mascot.dart';
+import '../../../core/widgets/gamified_widgets.dart';
+import '../../../core/widgets/tactile_button.dart';
 
 /// Main Tabulando home screen featuring the Duck mascot, curriculum tracks,
 /// Mixed Challenge banner, and interactive 1..10 multiplication tables grid.
@@ -238,7 +238,7 @@ class HomeView extends StatelessWidget {
                     sliver: SliverGrid(
                       gridDelegate:
                           const SliverGridDelegateWithMaxCrossAxisExtent(
-                        maxCrossAxisExtent: 215,
+                        maxCrossAxisExtent: 230,
                         mainAxisSpacing: 14,
                         crossAxisSpacing: 14,
                         mainAxisExtent: 176,
@@ -596,21 +596,28 @@ class _TableTileCard extends StatelessWidget {
                   size: 24,
                 )
               else if (tableProgress.attempts == 0)
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 3,
-                  ),
-                  decoration: BoxDecoration(
-                    color: TabulandoColors.softIce,
-                    borderRadius: BorderRadius.circular(999),
-                  ),
-                  child: const Text(
-                    'Novo',
-                    style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w900,
-                      color: TabulandoColors.skyBlueRim,
+                Flexible(
+                  child: Padding(
+                    padding: const EdgeInsets.only(left: 6),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 3,
+                      ),
+                      decoration: BoxDecoration(
+                        color: TabulandoColors.softIce,
+                        borderRadius: BorderRadius.circular(999),
+                      ),
+                      child: const Text(
+                        'Novo',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w900,
+                          color: TabulandoColors.skyBlueRim,
+                        ),
+                      ),
                     ),
                   ),
                 ),

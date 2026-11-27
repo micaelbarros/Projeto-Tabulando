@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../data/repositories/progress_repository.dart';
-import '../../../domain/models/quiz_config.dart';
-import '../../../domain/models/student_progress.dart';
-import '../../core/theme/app_theme.dart';
-import '../../core/widgets/duck_mascot.dart';
-import '../../core/widgets/gamified_widgets.dart';
-import '../../core/widgets/tactile_button.dart';
+import '../../../../data/repositories/progress_repository.dart';
+import '../../../../domain/models/quiz_config.dart';
+import '../../../../domain/models/student_progress.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/duck_mascot.dart';
+import '../../../core/widgets/gamified_widgets.dart';
+import '../../../core/widgets/tactile_button.dart';
 
 /// Quick Challenge Hub tab: configure a timed quiz (Mixed 1..10 or any single
 /// table) and timer speed in two taps.

@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../data/repositories/progress_repository.dart';
-import '../../../domain/models/quiz_config.dart';
-import '../../../domain/models/student_progress.dart';
-import '../../core/theme/app_theme.dart';
-import '../../core/widgets/duck_mascot.dart';
-import '../../core/widgets/gamified_widgets.dart';
-import '../../core/widgets/tactile_button.dart';
+import '../../../../data/repositories/progress_repository.dart';
+import '../../../../domain/models/quiz_config.dart';
+import '../../../../domain/models/student_progress.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/duck_mascot.dart';
+import '../../../core/widgets/gamified_widgets.dart';
+import '../../../core/widgets/tactile_button.dart';
 
 /// Interactive "Modo Aprender" screen where students inspect tables 1..10,
 /// visualize multiplication as grouped blocks, practice with flashcard hiding,
@@ -102,12 +102,17 @@ class _LearnTableViewState extends State<LearnTableView> {
               ),
             ),
             const SizedBox(width: 10),
-            Text('Tabuada do $n'),
+            Expanded(
+              child: Text(
+                'Tabuada do $n',
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
           ],
         ),
         actions: <Widget>[
           Padding(
-            padding: const EdgeInsets.only(right: 12),
+            padding: const EdgeInsets.only(right: 8),
             child: TextButton.icon(
               onPressed: _toggleFlashcardMode,
               icon: Icon(
@@ -118,7 +123,7 @@ class _LearnTableViewState extends State<LearnTableView> {
                 color: TabulandoColors.skyBlueRim,
               ),
               label: Text(
-                _flashcardMode ? 'Mostrar tudo' : 'Modo Flashcard',
+                _flashcardMode ? 'Mostrar' : 'Flashcard',
                 style: const TextStyle(
                   fontWeight: FontWeight.w900,
                   color: TabulandoColors.skyBlueRim,

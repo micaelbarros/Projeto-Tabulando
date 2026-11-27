@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 
-import '../../../data/repositories/progress_repository.dart';
-import '../../../domain/models/achievement.dart';
-import '../../../domain/models/student_progress.dart';
-import '../../core/theme/app_theme.dart';
-import '../../core/widgets/duck_mascot.dart';
-import '../../core/widgets/gamified_widgets.dart';
-import '../../core/widgets/tactile_button.dart';
+import '../../../../data/repositories/progress_repository.dart';
+import '../../../../domain/models/achievement.dart';
+import '../../../../domain/models/student_progress.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/duck_mascot.dart';
+import '../../../core/widgets/gamified_widgets.dart';
+import '../../../core/widgets/tactile_button.dart';
 
 /// Offline student achievements, level progression, and table mastery overview.
 class AchievementsView extends StatelessWidget {

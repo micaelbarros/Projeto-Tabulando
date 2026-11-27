@@ -61,15 +61,15 @@ class AdaptiveAppShell extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: <Widget>[
-                    Row(
+                    const Row(
                       children: <Widget>[
-                        const DuckMascot(size: 48),
-                        const SizedBox(width: 12),
+                        DuckMascot(size: 48),
+                        SizedBox(width: 12),
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: <Widget>[
-                              const Text(
+                              Text(
                                 'Tabulando',
                                 style: TextStyle(
                                   fontSize: 22,
@@ -285,12 +285,16 @@ class _SidebarNavItem extends StatelessWidget {
               color: selected ? accentColor : TabulandoColors.mutedInk,
             ),
             const SizedBox(width: 12),
-            Text(
-              label,
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w900,
-                color: selected ? accentColor : TabulandoColors.ink,
+            Expanded(
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w900,
+                  color: selected ? accentColor : TabulandoColors.ink,
+                ),
               ),
             ),
           ],
